@@ -134,3 +134,29 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
   A source-specific step still fits as well as lensing (the shapes are not distinguishable with these data). A permanent step is, however, physically unmotivated for a single star.
 - Injection of θE = 0.655 into neighbours: recovered median 0.651 (16–84%: 0.53–0.77), z > 3 in 92%, unbiased.
 - Remaining: xallarap, joint MCMC (πE,N), Gaia alerts CSV / ATLAS / ADS, `vari_epoch_flags`.
+
+### Joint fit and xallarap (2026-12-13)
+- `src/joint_fit.py`: emcee, 40 walkers × 10,000 steps (burn 3,000, autocorrelation ~160 steps). The 5 astrometric parameters are projected out exactly.
+  The astrometric noise is calibrated (s_ex 0.023, s_day 0.006 mas). Source parallax: 0.279 ± 0.018 mas (catalogue plus zero-point allowance).
+  - u0−, preferred (χ² 298.6 vs 302.6): θE = 0.654 (68%: 0.554–0.751), |πE| = 0.577 (0.537–0.620), PA 256°.
+    **M = 0.139 M☉ (68%: 0.116–0.163; 95%: 0.094–0.188), D_L = 1.53 kpc (1.39–1.69)**, μ_rel ≈ 5.0 mas/yr. θE detection mean/std = 6.6.
+  - u0+: same mass, 0.136.
+  - The first run had stuck walkers (initialisation too tight), which showed up as a spike in the θE histogram. Fixed with a wider initialisation; all 40 walkers are kept.
+- `src/xallarap_test.py`: circular source orbit, 5 parameters, periods 10–3000 d. Kepler gives the companion mass for M1 = 1.2 M☉. The predicted source wobble is checked against the AL data.
+  - P < 35 d: Δχ² ≥ +280 vs. parallax.
+  - 35–145 d: Δχ² +33 to +285, needs a 2–10 M☉ dark companion, and the wobble is disfavoured (Δχ² +11 to +300).
+  - ≥ 160 d: photometric χ² equal to parallax (−3 for 3 extra parameters), but the companion would be 17 to > 1000 M☉ and the wobble of 0.5–18 mas is excluded (Δχ² > 900).
+  - → Xallarap is excluded; annual parallax stands.
+
+### Dedicated GPU lensing search (`src/lens_search.py`), started 2026-12-13 21:14
+- Streams 4 columns of EpochPhotometry (about 20% of 7.2 TB) with 16 parallel reads at ~19 MB/s. The ETA for all 33,470 files is ~2.8 days. Order: increasing |b|.
+- G < 19.5, ≥ 30 epochs. Prefilter: ≥ 3 epochs > 4σ above the median (MAD-based excess scatter), < 40% of epochs.
+  Then a GPU PSPL grid (16 tE × 8 u0 × 9 t0 offsets), a 125-model refinement grid and 300 Adam steps. Fluxes are solved linearly.
+- Candidate criteria:
+  - Δχ² > 300 and χ²/χ²_flat < 0.1;
+  - robust baseline χ²_ν < 3;
+  - ≥ 4 magnified epochs, with ≥ 1 on each side of t0;
+  - 0.05 < fs < 1.3 and 5 < tE < 1500 d.
+  All fits with Δχ² > 50 are saved (data/search/fits), so the criteria can be retuned without downloading again.
+- Validation: 170329679884731008 is recovered (Δχ² 1.7×10⁶, t0 2458014.8, tE 73 d G-only), the only candidate in its file.
+- Progress: data/logs/status.log and data/logs/STATUS.md.
