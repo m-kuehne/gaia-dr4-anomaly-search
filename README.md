@@ -27,16 +27,21 @@ among the 56 alert-based events of arXiv:2611.24561.
 | Photometric fit (Gaia G + ASAS-SN V) | PSPL with annual parallax: tE ≈ 48.6 d, u0 ≈ 0.126, blending fs ≈ 1 |
 | Microlensing parallax | Δχ² = 579 vs. no parallax; πE = (πE,N, πE,E) ≈ (−0.149, −0.546), \|πE\| ≈ 0.57 |
 | Microlensing parallax, Gaia G alone | Δχ² ≈ 48 (0.01 mag floor), same πE,E; the asymmetry is not caused by ground-based systematics |
-| Astrometric microlensing (Gaia DR4 epoch astrometry, 59 transits / 517 CCD along-scan measurements) | θE = 0.66 ± 0.11 mas. **Significance about 4–5σ, depending on the noise model** (the transit-level noise is not yet calibrated). The axis and sign of the shift agree with the photometric πE |
+| Astrometric microlensing (Gaia DR4 epoch astrometry, 59 transits along scan) | θE = 0.655 ± 0.098 mas (6.7σ, Δχ² = 45) with noise calibrated on **3,489 neighbouring stars** (same HEALPix row group, G 12.5–15.5). None of the neighbours reaches 6.7σ with the same template, there is no common position jump at the event time, and injected signals are recovered without bias. The axis and sign of the shift agree with the photometric πE |
 | Implied lens | M = θE/(κ πE) ≈ 0.14 M☉ (2σ range roughly 0.09–0.25) at D_L ≈ 1.5 kpc. Lens light is not required (fs ≈ 1), consistent with an M dwarf |
 
 **Internal review** (independent AI referee, 2026-12-13): [`docs/review/`](docs/review/2026-12-13_internal_referee_report.md).
 Verdict: the event and the parallax are likely real; the astrometric mass is plausible but not proven.
-Main open issues:
-- The astrometric noise needs calibrating with nearby comparison stars.
-- A simple position step at ~2017.7 fits as well as lensing, so a DR4 calibration discontinuity must be ruled out.
+Follow-up on the review ([`src/comparison_astrometry.py`](src/comparison_astrometry.py), figure below):
+- **Noise calibration: done.** On the neighbours, the per-transit excess noise is 0.023 mas and the same-day shared error is 0.006 mas.
+- **Common calibration jump: ruled out.** The neighbours' mean step is < 0.01 mas, against 0.32 mas for the target. A source-specific step still fits as well as lensing, because the data cannot separate the two shapes.
+
+Still open:
 - πE,N is poorly constrained.
 - Xallarap (orbital motion of the source) has not been tested.
+- A joint photometric + astrometric fit with MCMC.
+
+![comparison stars](docs/figures/170329679884731008_comparison.png)
 
 A sign error in the trajectory's perpendicular component was found by the review and fixed (θE 0.68 → 0.66).
 Details and all numbers: [`docs/dr4_notes.md`](docs/dr4_notes.md).

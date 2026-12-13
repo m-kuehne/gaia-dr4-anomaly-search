@@ -123,3 +123,14 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
   3. πE,N is poorly constrained; test xallarap.
   4. Joint MCMC.
   5. Gaia alerts CSV, ATLAS, ADS, `vari_epoch_flags`.
+
+### Comparison-star calibration (`src/comparison_astrometry.py`, 2026-12-13)
+- Neighbours: the 2 row groups of the target's golden-sample file (region 0102). 6,839 sources; 4,400 with G 12.5–15.5 and ≥ 40 transits; 3,489 well-behaved (5-parameter transit χ²/dof < 3).
+- Transit-level noise (CCDs combined, raw formal errors): median χ²/dof 1.17. Calibrated independent excess s_ex = 0.023 mas; same-day shared error s_day = 0.006 mas.
+  So the referee's pessimistic noise models (0.03–0.05 mas same-day) are not supported.
+- Target, calibrated GLS: θE = 0.655 ± 0.098 mas (6.7σ, Δχ² = 45.1). The 5-parameter χ² is 84.4/54, so the target has excess scatter that the lens term removes.
+- Neighbours with the same template: z = θE/σ has mean −0.04 and std 1.12 (slightly wider than a Gaussian). 0/3,489 reach |z| ≥ 6.7. Scaling by the std 1.12 gives about 6σ.
+- Step at BJD 2458013: neighbour mean E +0.001 ± 0.001, N −0.009 ± 0.001 mas; scatter 0.08 mas. The target's step (E +0.32, N +0.09; Δχ² 45.6) is exceeded by 1/3,489. **No common calibration jump.**
+  A source-specific step still fits as well as lensing (the shapes are not distinguishable with these data). A permanent step is, however, physically unmotivated for a single star.
+- Injection of θE = 0.655 into neighbours: recovered median 0.651 (16–84%: 0.53–0.77), z > 3 in 92%, unbiased.
+- Remaining: xallarap, joint MCMC (πE,N), Gaia alerts CSV / ATLAS / ADS, `vari_epoch_flags`.
