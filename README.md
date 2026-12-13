@@ -8,6 +8,8 @@ Goal: find variable or astrometric objects that the DPAC pipelines left
 unclassified or mis-handled, vet them against known catalogues, and publish
 short notes (RNAAS / arXiv) or a small catalogue.
 
+![explainer](docs/figures/explainer.png)
+
 ## Candidate 1: unflagged 2017 microlensing event with lens-mass measurement
 
 > **Status: candidate, not peer-reviewed.** Analysis by the author with AI assistance;
