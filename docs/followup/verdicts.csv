@@ -12,3 +12,6 @@ source_id,verdict,reason
 4266074196354959872,doubtful,"peak from one visit (3 pts) + isolated 0.85 mag point 90 d earlier not fitted"
 4067133991315977728,doubtful,"peak covered by one visit only"
 4057371698068172928,rejected,"peak is a single epoch; surrounding epochs scattered, model misses 0.4 mag points"
+4658165123809676288,rejected,"LMC direction; peak is one 0.95 mag epoch, fit extrapolates to 5 mag; other epochs scatter"
+4096430306842425600,doubtful,"bulge; 0.35 mag rise seen in 2 visits, peak unsampled; plausible ordinary bulge event, BP/RP too noisy to test"
+4066678587329650304,doubtful,"bulge; 0.2 mag in 2 visits on either side of an unsampled peak; plausible ordinary bulge event, low information"
