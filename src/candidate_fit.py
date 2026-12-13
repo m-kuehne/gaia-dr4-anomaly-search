@@ -54,6 +54,8 @@ def load(sid, aid, ra, dec, t0par):
     g = g[np.isfinite(g.g_mag)]
     data = [("Gaia G", g.g_obs_time.values + OFF, g.g_mag.values,
              np.hypot(1.0857 * g.g_flux_error.values / g.g_flux.values, 0.005))]
+    if aid == 0:  # Gaia only (too faint for ASAS-SN)
+        return [(nm, t, m, e, sun_offset(t, ra, dec, t0par)) for nm, t, m, e in data]
     a = pd.read_csv(OUT / f"asassn_{aid}.csv", comment="#")
     a = a[(a.detected == 1) & ((a.quality & 0x0613) == 0) & (a.mag_err < 0.1)]
     for band in ("V", "g"):
@@ -139,7 +141,8 @@ def main(sid, aid, ra, dec, t0g, tEg):
     import matplotlib.pyplot as plt
     p, _ = best[True]
     p0_, _ = best[False]
-    fig, axs = plt.subplots(nb, 1, figsize=(12, 3.2 * nb), sharex=True)
+    fig, axs = plt.subplots(nb, 1, figsize=(12, 3.2 * max(nb, 2)), sharex=True, squeeze=False)
+    axs = axs[:, 0]
     tt = np.linspace(p[0] - 4 * p[2], p[0] + 4 * p[2], 3000)
     dst = sun_offset(tt, ra, dec, t0g)
     for i, (nm, t, m, e, ds) in enumerate(data):

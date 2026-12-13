@@ -151,6 +151,27 @@ def epoch_cluster(c: pd.DataFrame) -> pd.Series:
     return flag
 
 
+def g_only(c: pd.DataFrame) -> pd.DataFrame:
+    """G-only brightenings: in transits where G is > 0.3 mag above its median and BP/RP were measured
+    in the same transit, a real (achromatic) brightening must also show in BP or RP. Flag when the
+    median BP/RP brightening there is < 25% of the G brightening (G-window contamination artefacts)."""
+    rows = []
+    for sid in c.source_id:
+        f = ROOT / "data" / "lc" / f"{sid}.parquet"
+        if not f.exists():
+            continue
+        g = pd.read_parquet(f, columns=["g_mag", "bp_mag", "rp_mag"])
+        dg = np.nanmedian(g.g_mag) - g.g_mag
+        db = np.nanmedian(g.bp_mag) - g.bp_mag
+        dr = np.nanmedian(g.rp_mag) - g.rp_mag
+        m = (dg > 0.3) & (np.isfinite(db) | np.isfinite(dr))
+        if m.sum() == 0:
+            continue
+        ratio = float(np.median(np.fmax(db[m].fillna(-9), dr[m].fillna(-9)) / dg[m]))
+        rows.append(dict(source_id=sid, gonly_n=int(m.sum()), gonly_ratio=ratio, g_only=ratio < 0.25))
+    return pd.DataFrame(rows, columns=["source_id", "gonly_n", "gonly_ratio", "g_only"])
+
+
 def colour_test(c: pd.DataFrame, max_new: int = 60) -> pd.DataFrame:
     """Fit BP and RP with the G-band magnification curve (free Fs, Fb per band)."""
     cache = TRI / "colour.parquet"
@@ -259,6 +280,9 @@ def run_once():
     fresh = c[~c.artefact & ~c.known]
     col = colour_test(fresh.sort_values("dchi2", ascending=False))
     c = c.merge(col, on="source_id", how="left")
+    c = c.merge(g_only(c), on="source_id", how="left")
+    c["g_only"] = c.g_only.astype("boolean").fillna(False).astype(bool)
+    c["artefact"] = c.artefact | c.g_only
     both = c.bp_dchi2.notna() & c.rp_dchi2.notna()
     # relative criteria (absolute chi2 fails for bright stars with tiny errors, as for G in the search):
     # the G-band lensing shape must explain >= 80% of the variance in BP and in RP, and the source
@@ -298,7 +322,7 @@ def run_once():
     for _, r in top.iterrows():
         plot(r, TRI / "plots" / f"{r['rank']:03d}_{r.source_id}.png")
     n_new = int((~c.artefact & ~c.known & ~c.known_variable & ~c.impostor).sum())
-    summary = (f"{len(c)} candidates: artefacts {int(c.artefact.sum())} (single-visit {int(c.single_visit.sum())}, "
+    summary = (f"{len(c)} candidates: artefacts {int(c.artefact.sum())} (single-visit {int(c.single_visit.sum())}, G-only {int(c.g_only.sum())}, "
                f"epoch clusters {int(c.epoch_cluster.sum())}); known {int(c.known.sum())} "
                f"(Gaia DR4 cat. {int(c.known_gaia_dr4.sum())}, OGLE {int((c.known_ogle != '').sum())}); "
                f"in VSX {int((c.vsx != '').sum())}; ASAS-SN repeat/variable {int(c.impostor.sum())}; remaining {n_new} "

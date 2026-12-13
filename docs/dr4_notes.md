@@ -206,3 +206,11 @@ Validation:
 - Not flagged: the confirmed 2017 event and the bright DR4-catalogue events.
 - Flagged: 9 of the remaining candidates at 2,030 files.
 - An in-event χ² shape test was tried and dropped. It is informational only (`ev_chi2nu`): real events with parallax score up to 28 (our own event 22).
+
+### More triage checks (2026-12-14)
+- **G-only flag** (`g_only` in `src/triage.py`). In transits where G is > 0.3 mag above its median and BP/RP were measured in the same transit, the BP/RP brightening must reach ≥ 25% of G's.
+  - Validation: all 25 known lensing events among the candidates have a ratio of 0.8–9, and the confirmed 2017 event has 1.0.
+  - At 2,400 files it removes 49 candidates, including the former #2 (3470435627886095232, b = +32°: G +1.2 mag, BP/RP flat).
+- **Follow-up of the faint top candidates** (verdicts in `docs/followup/verdicts.csv`): none survive.
+  - The best is 5313169665247569920 (G 19, smooth 0.5 mag 2016 hump). It is asymmetric (fast rise, ~500 d decline); PSPL+parallax χ²/n 5.5. Doubtful.
+- `src/wake_on_candidates.py` polls the triage every 10 min. It exits when an unreviewed, non-colour-inconsistent candidate appears (≥ 3 visits, colour-consistent, or G < 16), or when the search stalls or finishes.
