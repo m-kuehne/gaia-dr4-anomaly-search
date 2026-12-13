@@ -183,3 +183,26 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
     - **5313602357441637888** (G 12.0, l 272.5 b −0.5): smooth symmetric 0.15 mag, ~300 d, achromatic, flat 5-yr baseline.
     - **465934854183202560** (G 12.9, l 134.4 b 1.3): 0.1 mag, ~1 yr.
   - Both are long events, so possible heavy lenses. Being bright, they are also astrometric candidates.
+
+### Follow-up of the first search candidates (2026-12-13)
+Tools:
+- `src/candidate_followup.py`: Gaia + ASAS-SN overview.
+- `src/candidate_fit.py`: PSPL ± parallax fit to Gaia G + ASAS-SN V/g, with per-band blending.
+- `src/candidate_astrometry.py`: Gaia epoch-astrometry lens test with a free lens direction, calibrated on all stars in the same Golden-sample row group.
+- Verdicts are in `docs/followup/verdicts.csv`; the triage drops rejected candidates.
+
+| Gaia DR4 | G | Verdict | Why |
+|---|---|---|---|
+| 5313602357441637888 | 12.0 | rejected | ASAS-SN confirms the 2017–18 hump, but it is a plateau with ~0.05 mag flicker. The PSPL fit needs fs > 1, and Gaia's in-event χ²/n is 12. Astrometry is noisy (χ²/dof 11); the lens template Δχ² 185 is typical of equally noisy neighbours (48% reach it). Likely a Be-type outburst. |
+| 465934854183202560 | 12.9 | rejected | ASAS-SN confirms it, but the slow rise and abrupt drop are not fitted even with parallax (fs pinned at 1). No astrometric shift: θE = 0.02 ± 0.03 mas, while the fit (tE 140 d, πE 0.53) implies θE ≳ 1 mas for any stellar lens. |
+| 5941145526631953280 | 13.5 | rejected | Gaia sees only a fading tail. ASAS-SN g varies by 0.25 mag over the years. |
+| 4097551529423348864 | 11.2 | rejected | The 2016 hump is confirmed by ASAS-SN V, but repeats in 2021 in ASAS-SN g. |
+
+**Lesson.** Bright, low-amplitude (≤ 0.2 mag), long (tE ≳ 100 d) disk candidates are dominated by intrinsic variables. They pass Gaia-only tests, including the colour test. Two automatic checks were added to the triage (`src/asassn_check.py`, G < 15.5): ASAS-SN Sky Patrol V3 2012–2026,
+- `asassn_repeat`: an out-of-window brightening ≥ 50% of the Gaia amplitude and ≥ 5× the bin noise;
+- `asassn_variable`: baseline scatter > 0.03 mag and > 30% of the amplitude.
+
+Validation:
+- Not flagged: the confirmed 2017 event and the bright DR4-catalogue events.
+- Flagged: 9 of the remaining candidates at 2,030 files.
+- An in-event χ² shape test was tried and dropped. It is informational only (`ev_chi2nu`): real events with parallax score up to 28 (our own event 22).

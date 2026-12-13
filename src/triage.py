@@ -112,7 +112,9 @@ def lc_flags(c: pd.DataFrame) -> pd.DataFrame:
     """Per-candidate checks on the saved G light curve:
     n_vis       distinct Gaia visits (gap > 4 d) containing epochs > 3 sigma above baseline
     out_frac    fraction of baseline epochs (model A < 1.02) deviating by > 4 sigma (outlier-prone star)
-    partial     peak time outside the observed time range (only rise or only fall seen)"""
+    partial     peak time outside the observed time range (only rise or only fall seen)
+    ev_chi2nu   chi2/n of the search's PSPL fit over the magnified epochs (A > 1.05), with a 0.5%
+                flux floor: smooth lensing curves fit well, flickering outbursts (Be stars) do not"""
     rows = []
     for f in sorted((SRCH / "lc").glob("*.parquet")):
         lc = pd.read_parquet(f)
@@ -127,7 +129,10 @@ def lc_flags(c: pd.DataFrame) -> pd.DataFrame:
             tb = np.sort(t[(z > 3) & (A > 1.02)])
             n_vis = 0 if len(tb) == 0 else 1 + int(np.sum(np.diff(tb) > 4))
             base = A < 1.02
-            rows.append(dict(source_id=sid, n_vis=n_vis,
+            ev = A > 1.05
+            rr = (fl - (r.Fs * A + r.Fb)) / np.hypot(e, 0.005 * fl)
+            ev_chi2nu = float(np.mean(rr[ev] ** 2)) if ev.sum() >= 3 else np.nan
+            rows.append(dict(source_id=sid, n_vis=n_vis, ev_chi2nu=ev_chi2nu,
                              out_frac=float(np.mean(np.abs(z[base]) > 4)) if base.any() else np.nan,
                              partial=bool(r.t0 < t.min() or r.t0 > t.max())))
     return pd.DataFrame(rows)
@@ -265,25 +270,39 @@ def run_once():
     c["fs_ratio"] = np.minimum(fs_bp, fs_rp) / np.maximum(fs_bp, fs_rp)
     c["colour_ok"] = np.where(both, (c.bp_dchi2 > 25) & (c.rp_dchi2 > 25) & (c.bp_frac_unexpl < 0.2)
                               & (c.rp_frac_unexpl < 0.2) & (c.fs_ratio > 0.7), np.nan)
+    # ASAS-SN 2012-2026 long-baseline check (bright candidates): repeats / irregular variability
+    try:
+        import asassn_check
+        fresh2 = c[~c.artefact & ~c.known & ~c.known_variable]
+        asn = asassn_check.check(fresh2.sort_values("dchi2", ascending=False))
+        c = c.merge(asn, on="source_id", how="left") if len(asn) else c.assign(asassn_repeat=False, asassn_variable=False)
+    except Exception as ex:  # noqa: BLE001
+        log("triage", f"ASAS-SN check skipped: {ex}")
+        c = c.assign(asassn_repeat=False, asassn_variable=False)
+    # manual follow-up verdicts (docs/followup/verdicts.csv): rejected candidates drop out of the list
+    vf = ROOT / "docs" / "followup" / "verdicts.csv"
+    v = pd.read_csv(vf) if vf.exists() else pd.DataFrame(columns=["source_id", "verdict", "reason"])
+    c = c.merge(v, on="source_id", how="left")
+    c["impostor"] = (c.verdict == "rejected") | (c.asassn_repeat.astype("boolean").fillna(False) | c.asassn_variable.astype("boolean").fillna(False)).astype(bool)
     # ranking: new, non-artefact, colour-consistent first; non-bulge preferred; then brighter, then dchi2
     zone_rank = c.zone.map({"high": 0, "mid": 0, "plane": 1, "bulge": 2}).fillna(1)
-    c["score"] = (c.artefact * 100 + c.known * 50 + c.known_variable * 40 + c.partial.fillna(False) * 8
+    c["score"] = (c.artefact * 100 + c.known * 50 + c.known_variable * 40 + c.impostor * 40 + c.partial.fillna(False) * 8
                   + (c.colour_ok == 0) * 30 + c.colour_ok.isna() * 10
                   + zone_rank * 5 + c.g_med.clip(10, 20) - np.log10(c.dchi2.clip(1)))
     c = c.sort_values("score").reset_index(drop=True)
     c["rank"] = np.arange(1, len(c) + 1)
     c.to_csv(TRI / "review.csv", index=False)
-    top = c[~c.artefact & ~c.known & ~c.known_variable].head(40)
+    top = c[~c.artefact & ~c.known & ~c.known_variable & ~c.impostor].head(40)
     for p in (TRI / "plots").glob("*.png"):
         p.unlink()
     for _, r in top.iterrows():
         plot(r, TRI / "plots" / f"{r['rank']:03d}_{r.source_id}.png")
-    n_new = int((~c.artefact & ~c.known & ~c.known_variable).sum())
+    n_new = int((~c.artefact & ~c.known & ~c.known_variable & ~c.impostor).sum())
     summary = (f"{len(c)} candidates: artefacts {int(c.artefact.sum())} (single-visit {int(c.single_visit.sum())}, "
                f"epoch clusters {int(c.epoch_cluster.sum())}); known {int(c.known.sum())} "
                f"(Gaia DR4 cat. {int(c.known_gaia_dr4.sum())}, OGLE {int((c.known_ogle != '').sum())}); "
-               f"in VSX {int((c.vsx != '').sum())}; remaining {n_new} "
-               f"(by zone: {c[~c.artefact & ~c.known & ~c.known_variable].zone.value_counts().to_dict()}); "
+               f"in VSX {int((c.vsx != '').sum())}; ASAS-SN repeat/variable {int(c.impostor.sum())}; remaining {n_new} "
+               f"(by zone: {c[~c.artefact & ~c.known & ~c.known_variable & ~c.impostor].zone.value_counts().to_dict()}); "
                f"colour-consistent {int((c.colour_ok == 1).sum())}, colour-inconsistent {int((c.colour_ok == 0).sum())}")
     job.update(len(c), remaining=n_new)
     job.finish(summary + " -> data/search/triage/review.csv, plots in data/search/triage/plots/")

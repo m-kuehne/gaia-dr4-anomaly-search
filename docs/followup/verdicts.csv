@@ -1,0 +1,6 @@
+source_id,verdict,reason
+170329679884731008,confirmed,"2017 event: Gaia+ASAS-SN parallax fit, astrometric thetaE 0.65 mas (6.6 sigma), M 0.14 Msun; see README"
+5313602357441637888,rejected,"ASAS-SN confirms 2017-18 brightening but plateau with ~0.05 mag flicker; PSPL needs fs>1, Gaia in-event chi2/n 12; astrometry noisy (chi2/dof 11), lens template not significant vs noisy neighbours; likely Be-type outburst"
+465934854183202560,rejected,"ASAS-SN confirms 2018-19 brightening but slow rise / abrupt drop not fitted by PSPL+parallax; no astrometric shift (thetaE 0.02+-0.03 mas) where the fit implies >~1 mas for any stellar lens; likely intrinsic"
+5941145526631953280,rejected,"Gaia sees only a fading tail; ASAS-SN g varies by 0.25 mag over years (irregular variable)"
+4097551529423348864,rejected,"2016 brightening confirmed by ASAS-SN V, but a similar brightening repeats in 2021 (ASAS-SN g)"
