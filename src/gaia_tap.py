@@ -17,7 +17,7 @@ def query(adql: str, async_job: bool = False, retries: int = 3):
         except Exception:  # archive is flaky right after release
             if attempt == retries - 1:
                 raise
-            time.sleep(10 * (attempt + 1))
+            time.sleep(30 * (attempt + 1))
 
 
 def epoch_photometry(source_ids, retries: int = 3):

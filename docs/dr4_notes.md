@@ -36,6 +36,26 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
 - On 2026-12-13 TAP works, but DataLink epoch photometry returns HTTP 500 (server-side database error).
   Archive maintenance is announced for 2026-12-14, 09:00–17:00 CET.
 
+## Access lessons (2026-12-13)
+- Bulk VOParquet files: https://cdn.gea.esac.esa.int/Gaia/gdr4/ (listing via https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=...&delimiter=/).
+  Epoch photometry is 7.2 TB in 33,470 files (~226 MB each, 2 row groups), split by adaptive-HEALPix region.
+  `src/lightcurves.py` reads only the needed row groups with HTTP range requests (~8 s per source, less when sources share a row group).
+- Epoch photometry is in long format: one row per transit (`g_obs_time` = BJD − 2455197.5).
+- `transit_proc_flags` is non-zero for almost every epoch, so it does **not** mark rejected epochs. Those are in `vari_epoch_flags` (158 GB, not yet used).
+- The CDS XMatch service and TAPVizieR were down. VSX was downloaded from the Harvard VizieR mirror (G-band max < 17: 5.99 million rows) and is matched locally.
+- One three-table join over the whole sky times out. Splitting by `source_id` range (= sky region) into 192 slices works, at ~40 s per slice.
+
+## Review round 1 (partial sample, 51/192 slices)
+- Quality cuts remove ~46%: not in gaia_source 15%, blended 7%, multi-peak doubles 24%.
+- The Ovr classifier labels ~89% of the remaining sources "other" with p ≈ 0.998, so DPAC knows they are variable but not what they are.
+- Only 10.8% are in VSX.
+- **Artifact class:** high RUWE (20–40) plus quantised G-only drops of 0.5–0.9 mag, with BP/RP flat. These are unresolved doubles losing the companion at some scan angles. High RUWE is 14% of the top-1000 anomalies vs. 2% overall, so review now defaults to RUWE < 1.4.
+- **Candidate:** Gaia DR4 170329679884731008 (RA 60.1074, Dec +32.5909; l = 162.8, b = −15.3).
+  Red giant (Teff 4820 K, log g 2.39, d ≈ 3.2 kpc, G = 14.0, RUWE 1.01), no bright neighbour within 15″.
+  A single achromatic brightening of ~2.2 mag peaking near BJD 2458015 (2017-09-26), rising over ~50 days, otherwise flat for 5 years.
+  Not in VSX, `science_alerts` or `vari_microlensing`. It is a possible microlensing event.
+  To check: ASAS-SN / ATLAS 2017 photometry, TNS, literature.
+
 ## Candidate directions
 1. Bright (G < 15) strongly variable sources with no class or high `prob_other`.
    Cluster them on summary statistics and fetch light curves of the outliers.
