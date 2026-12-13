@@ -160,3 +160,26 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
   All fits with Δχ² > 50 are saved (data/search/fits), so the criteria can be retuned without downloading again.
 - Validation: 170329679884731008 is recovered (Δχ² 1.7×10⁶, t0 2458014.8, tE 73 d G-only), the only candidate in its file.
 - Progress: data/logs/status.log and data/logs/STATUS.md.
+
+### Novelty check against the Gaia DR4 microlensing catalogue (2026-12-13)
+- Wyrzykowski et al. 2026 (arXiv:2612.04044): "Gaia DR4. Microlensing events from all over the sky with photometry, astrometry, and lens masses". 1,360 events (482 new), 192 with lens masses. Their ancillary CSVs are in data/ext/dr4ml.
+- **170329679884731008 is not in it**, neither by source_id nor by position. The nearest event is 20° away.
+  Only 10 catalogued events lie at 120° < l < 240°, all fainter than G 15. Ours (G 14.0) would be the brightest anticentre event.
+- ADS full-text search for the source_id and for J040025.77+323527.4: 0 hits. Gaia17ajg, cited by the referee, is a bulge event (17:57:50 −31:33:18), unrelated.
+  The Gaia alerts server (gsaweb.ast.cam.ac.uk) is unreachable; the alert-based sample of arXiv:2611.24561 and TNS were checked earlier.
+
+### Search triage (`src/triage.py`, runs automatically every 300 searched files with --watch)
+- Known-event references: the Gaia DR4 catalogue above (by source_id), OGLE-IV EWS 2014–2019 (11,284 events, 2″), and VSX for known variables.
+- Artefact flags:
+  - signal in < 2 separate Gaia visits;
+  - epoch clusters (Poisson p < 1e-3 in a ~7° cell);
+  - more than 5% baseline outliers;
+  - RUWE > 1.4.
+- Colour test (relative): the G-band lensing shape must explain ≥ 80% of the variance in BP and in RP, and fs_BP/fs_RP > 0.7. An absolute χ² cut failed for bright stars.
+- First run (1,500 files): 301 candidates.
+  - 197 artefacts and 12 known: 10 in the Gaia DR4 catalogue (recovered: a good sign) and 2 OGLE.
+  - Of the remaining 75, 5 pass the colour test, including 170329679884731008, which ranks #1.
+  - New, notable:
+    - **5313602357441637888** (G 12.0, l 272.5 b −0.5): smooth symmetric 0.15 mag, ~300 d, achromatic, flat 5-yr baseline.
+    - **465934854183202560** (G 12.9, l 134.4 b 1.3): 0.1 mag, ~1 yr.
+  - Both are long events, so possible heavy lenses. Being bright, they are also astrometric candidates.

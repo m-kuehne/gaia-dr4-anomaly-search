@@ -108,18 +108,29 @@ def zone_of(l, b):
     return np.select([((l < 20) | (l > 340)) & (ab < 10), ab < 10, ab < 30], ["bulge", "plane", "mid"], "high")
 
 
-def single_visit(c: pd.DataFrame) -> pd.Series:
-    """True if all magnified epochs (A > 1.1) of the best model lie within 4 days."""
-    out = {}
+def lc_flags(c: pd.DataFrame) -> pd.DataFrame:
+    """Per-candidate checks on the saved G light curve:
+    n_vis       distinct Gaia visits (gap > 4 d) containing epochs > 3 sigma above baseline
+    out_frac    fraction of baseline epochs (model A < 1.02) deviating by > 4 sigma (outlier-prone star)
+    partial     peak time outside the observed time range (only rise or only fall seen)"""
+    rows = []
     for f in sorted((SRCH / "lc").glob("*.parquet")):
         lc = pd.read_parquet(f)
         for sid, g in lc[lc.source_id.isin(c.source_id)].groupby("source_id"):
             r = c.loc[c.source_id == sid].iloc[0]
-            u = np.hypot((g.t.values - r.t0) / r.tE, r.u0)
+            t, fl, e = g.t.values, g.f.values, g.e.values
+            med = np.median(fl)
+            s_exc2 = max((1.4826 * np.median(np.abs(fl - med))) ** 2 - np.median(e**2), 0)
+            z = (fl - med) / np.sqrt(e**2 + s_exc2)
+            u = np.hypot((t - r.t0) / r.tE, r.u0)
             A = (u**2 + 2) / (u * np.sqrt(u**2 + 4))
-            te = g.t.values[A > 1.1]
-            out[sid] = bool(len(te) == 0 or te.max() - te.min() < 4)
-    return c.source_id.map(out).fillna(False)
+            tb = np.sort(t[(z > 3) & (A > 1.02)])
+            n_vis = 0 if len(tb) == 0 else 1 + int(np.sum(np.diff(tb) > 4))
+            base = A < 1.02
+            rows.append(dict(source_id=sid, n_vis=n_vis,
+                             out_frac=float(np.mean(np.abs(z[base]) > 4)) if base.any() else np.nan,
+                             partial=bool(r.t0 < t.min() or r.t0 > t.max())))
+    return pd.DataFrame(rows)
 
 
 def epoch_cluster(c: pd.DataFrame) -> pd.Series:
@@ -135,7 +146,7 @@ def epoch_cluster(c: pd.DataFrame) -> pd.Series:
     return flag
 
 
-def colour_test(c: pd.DataFrame, max_new: int = 150) -> pd.DataFrame:
+def colour_test(c: pd.DataFrame, max_new: int = 60) -> pd.DataFrame:
     """Fit BP and RP with the G-band magnification curve (free Fs, Fb per band)."""
     cache = TRI / "colour.parquet"
     old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
@@ -213,7 +224,10 @@ def run_once():
     log("triage", f"{len(c)} candidates from {len(list((SRCH / 'fits').glob('*.parquet')))} processed files")
     c = c.merge(gaia_info(c.source_id), on="source_id", how="left")
     c["zone"] = zone_of(c.l.values, c.b.values)
-    c["single_visit"] = single_visit(c)
+    c = c.merge(lc_flags(c), on="source_id", how="left")
+    c["single_visit"] = c.n_vis.fillna(0) < 2
+    c["outlier_prone"] = c.out_frac.fillna(0) > 0.05
+    c["high_ruwe"] = c.ruwe.fillna(1) > 1.4
     c["epoch_cluster"] = epoch_cluster(c)
     dr4, og, ogc = known_catalogues()
     from astropy.coordinates import SkyCoord
@@ -232,31 +246,44 @@ def run_once():
     except Exception as ex:  # noqa: BLE001
         log("triage", f"VSX match skipped: {ex}")
         c["vsx"] = ""
-    c["artefact"] = c.single_visit | c.epoch_cluster
+    c["artefact"] = c.single_visit | c.epoch_cluster | c.outlier_prone | c.high_ruwe
+    import xmatch_known as xk
+    vt = c.vsx.astype(str).str.split(" ").str[-1]
+    c["known_variable"] = (c.vsx != "") & ~vt.isin(xk.GENERIC) & ~vt.str.contains("ML|EP|ULENS", na=False)
     c["known"] = c.known_gaia_dr4 | (c.known_ogle != "")
     fresh = c[~c.artefact & ~c.known]
     col = colour_test(fresh.sort_values("dchi2", ascending=False))
     c = c.merge(col, on="source_id", how="left")
     both = c.bp_dchi2.notna() & c.rp_dchi2.notna()
-    c["colour_ok"] = np.where(both, (c.bp_dchi2 > 25) & (c.rp_dchi2 > 25) & (c.bp_chi2nu < 5) & (c.rp_chi2nu < 5), np.nan)
+    # relative criteria (absolute chi2 fails for bright stars with tiny errors, as for G in the search):
+    # the G-band lensing shape must explain >= 80% of the variance in BP and in RP, and the source
+    # fraction must agree between the bands (lensing is achromatic; Be/YSO outbursts redden)
+    for band in ("bp", "rp"):
+        chi2 = c[f"{band}_chi2nu"] * (c[f"{band}_n"] - 2)
+        c[f"{band}_frac_unexpl"] = chi2 / (chi2 + c[f"{band}_dchi2"])
+    fs_bp, fs_rp = c.bp_fs.clip(0, 2), c.rp_fs.clip(0, 2)
+    c["fs_ratio"] = np.minimum(fs_bp, fs_rp) / np.maximum(fs_bp, fs_rp)
+    c["colour_ok"] = np.where(both, (c.bp_dchi2 > 25) & (c.rp_dchi2 > 25) & (c.bp_frac_unexpl < 0.2)
+                              & (c.rp_frac_unexpl < 0.2) & (c.fs_ratio > 0.7), np.nan)
     # ranking: new, non-artefact, colour-consistent first; non-bulge preferred; then brighter, then dchi2
     zone_rank = c.zone.map({"high": 0, "mid": 0, "plane": 1, "bulge": 2}).fillna(1)
-    c["score"] = (c.artefact * 100 + c.known * 50 + (c.colour_ok == 0) * 30 + c.colour_ok.isna() * 10
+    c["score"] = (c.artefact * 100 + c.known * 50 + c.known_variable * 40 + c.partial.fillna(False) * 8
+                  + (c.colour_ok == 0) * 30 + c.colour_ok.isna() * 10
                   + zone_rank * 5 + c.g_med.clip(10, 20) - np.log10(c.dchi2.clip(1)))
     c = c.sort_values("score").reset_index(drop=True)
     c["rank"] = np.arange(1, len(c) + 1)
     c.to_csv(TRI / "review.csv", index=False)
-    top = c[~c.artefact & ~c.known].head(40)
+    top = c[~c.artefact & ~c.known & ~c.known_variable].head(40)
     for p in (TRI / "plots").glob("*.png"):
         p.unlink()
     for _, r in top.iterrows():
         plot(r, TRI / "plots" / f"{r['rank']:03d}_{r.source_id}.png")
-    n_new = int((~c.artefact & ~c.known).sum())
+    n_new = int((~c.artefact & ~c.known & ~c.known_variable).sum())
     summary = (f"{len(c)} candidates: artefacts {int(c.artefact.sum())} (single-visit {int(c.single_visit.sum())}, "
                f"epoch clusters {int(c.epoch_cluster.sum())}); known {int(c.known.sum())} "
                f"(Gaia DR4 cat. {int(c.known_gaia_dr4.sum())}, OGLE {int((c.known_ogle != '').sum())}); "
                f"in VSX {int((c.vsx != '').sum())}; remaining {n_new} "
-               f"(by zone: {c[~c.artefact & ~c.known].zone.value_counts().to_dict()}); "
+               f"(by zone: {c[~c.artefact & ~c.known & ~c.known_variable].zone.value_counts().to_dict()}); "
                f"colour-consistent {int((c.colour_ok == 1).sum())}, colour-inconsistent {int((c.colour_ok == 0).sum())}")
     job.update(len(c), remaining=n_new)
     job.finish(summary + " -> data/search/triage/review.csv, plots in data/search/triage/plots/")
