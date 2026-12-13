@@ -54,7 +54,19 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
   Red giant (Teff 4820 K, log g 2.39, d ≈ 3.2 kpc, G = 14.0, RUWE 1.01), no bright neighbour within 15″.
   A single achromatic brightening of ~2.2 mag peaking near BJD 2458015 (2017-09-26), rising over ~50 days, otherwise flat for 5 years.
   Not in VSX, `science_alerts` or `vari_microlensing`. It is a possible microlensing event.
-  To check: ASAS-SN / ATLAS 2017 photometry, TNS, literature.
+
+### Follow-up 2026-12-13 (`src/followup_event.py`)
+- **ASAS-SN Sky Patrol V3** (star 1222334 = AV3_040025.77+323527.4; serve_id db0f41e10a70de2f) confirms the event independently.
+  V baseline is 14.46. Peak V = 12.25 at BJD 2458013 (2017-09-24). Back to baseline by ~2458100. No other brightening in 15 years (V 2012–2018, g 2018–2026).
+  The old SkyPatrol V2 client was retired on 2026-12-01. Use the V3 HTTP API (`/v3/r/{serve_id}/stars/{id}/lc?format=csv`).
+- **PSPL fit to ASAS-SN V:** t0 = 2458011.9, u0 = 0.126, tE = 49.8 d, A_max ≈ 8, fs = 0.97 (unblended), χ²/dof = 2.0 with a 0.02 mag error floor.
+  Mild asymmetry: the rise is slower, and the decline is 0.2–0.36 mag fainter at equal |t − t_peak|. Annual parallax is plausible for tE = 50 d. Fitting a parallax model is still to do.
+- **Achromatic:** Gaia BP−RP is 1.574–1.580 during the event vs 1.571 outside it. Gaia G scatter outside the event is 0.006 mag.
+- **Not previously reported (quick checks):** nothing in SIMBAD within 30″ (CfA mirror) and nothing in TNS within 10″.
+  A web search found other 2017 anticentre events at other positions (TCP J05074264+2447555, ASASSN-V J044558.57+081444.6), not this one.
+  Not yet checked: ADS full text, ATel/CBAT archives, Gaia Alerts web index, ATLAS forced photometry (needs an account).
+- **Ideas for more:** Gaia DR4 has 68 epoch XP spectra and 26 RVS RV epochs for this star. Spectra taken during magnification should be unchanged (a lensing test).
+  Gaia epoch astrometry during the event may show an astrometric-microlensing centroid shift, which would give the lens mass.
 
 ## Candidate directions
 1. Bright (G < 15) strongly variable sources with no class or high `prob_other`.
