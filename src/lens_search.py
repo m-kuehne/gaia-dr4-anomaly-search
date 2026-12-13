@@ -63,8 +63,17 @@ def file_order(bp: BulkProduct) -> list[str]:
         lon, lat = HEALPix(nside=2**k, order="nested").healpix_to_lonlat([idx])
         rows += [(f, float(lon.deg[0]), float(lat.deg[0])) for f in files]
     df = pd.DataFrame(rows, columns=["path", "ra", "dec"])
-    df["b"] = SkyCoord(df.ra.values * u.deg, df.dec.values * u.deg).galactic.b.deg
-    return df.assign(ab=df.b.abs()).sort_values(["ab", "path"]).path.tolist()
+    gal = SkyCoord(df.ra.values * u.deg, df.dec.values * u.deg).galactic
+    df["l"], df["b"] = gal.l.deg, gal.b.deg
+    df["ab"] = df.b.abs()
+    # Interleave sky zones round-robin (owner's idea, 2026-12-13): bulge, rest of the plane,
+    # intermediate and high latitude, so that results from all environments arrive early.
+    bulge = ((df.l < 20) | (df.l > 340)) & (df.ab < 10)
+    df["zone"] = np.select([bulge, df.ab < 10, df.ab < 30], ["bulge", "plane", "mid"], "high")
+    df = df.sort_values(["ab", "path"])
+    df["rank"] = df.groupby("zone").cumcount()
+    df[["path", "zone", "l", "b"]].to_csv(OUTD / "file_zones.csv", index=False)
+    return df.sort_values(["rank", "zone"]).path.tolist()
 
 
 def read_file(bp: BulkProduct, path: str):
