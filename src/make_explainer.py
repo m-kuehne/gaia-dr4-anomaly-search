@@ -223,50 +223,63 @@ T(x0 + 0.033, yb, "Same in every colour → it is not\nthe star itself changing"
   11.5, va="center", linespacing=1.25)
 
 # ================================================================ panel 3
+# Four snapshots of the sky around the star, in units of the Einstein radius (to scale).
+# The lens drifts past; the star's light is split into two images that are far too close to
+# see separately; Gaia measures their combined light centre, which is pushed aside.
 x0 = PX[2]
-ax3 = fig.add_axes([x0 + 0.010, PY0 + 0.155, PW - 0.020, PY1 - PY0 - 0.26])
-tau = np.linspace(-10, 10, 2000)
-dx, dy = centroid_shift(tau)
-ax3.plot(dx, dy, color=SRC, lw=2.6, zorder=2)
-# time direction arrows
-for tv in (-3.0, 3.0):
-    i = np.searchsorted(tau, tv)
-    ax3.annotate("", xy=(dx[i + 8], dy[i + 8]), xytext=(dx[i], dy[i]),
-                 arrowprops=dict(arrowstyle="-|>", color=SRC, lw=0,
-                                 mutation_scale=15))
-# true position
-ax3.plot(0, 0, "+", ms=13, mew=2, color=NAVY, zorder=3)
-ax3.text(0, -0.032, "true position", fontsize=10.5, color=NAVY,
-         ha="center", va="top")
-# peak shift
-tp = np.sqrt(2 - U0 ** 2)
-px, py = centroid_shift(np.array([tp]))
-ax3.plot(px, py, "o", ms=8, color=SRC, mec=NAVY, mew=1.2, zorder=4)
-ax3.annotate("", xy=(px[0], py[0]), xytext=(0, 0),
-             arrowprops=dict(arrowstyle="-|>", color=NAVY, lw=1.3,
-                             mutation_scale=12, shrinkA=4, shrinkB=5))
-ax3.text(px[0] + 0.01, py[0] + 0.03,
-         f"max shift\n{PEAK_SHIFT:.2f} mas", fontsize=11, color=NAVY,
-         ha="right", va="bottom", linespacing=1.15)
-ax3.text(-0.15, 0.085, "apparent path\nof the star", fontsize=10.5, color=SRC,
-         ha="center", va="bottom", weight="bold", linespacing=1.15)
-ax3.set_xlim(-0.275, 0.275)
-ax3.set_ylim(-0.10, 0.19)
-ax3.set_aspect("equal")
-ax3.axis("off")
-# scale bar 0.1 mas
-ax3.plot([0.15, 0.25], [-0.075, -0.075], color=NAVY, lw=2)
-ax3.text(0.20, -0.083, "0.1 mas", fontsize=10, color=NAVY, ha="center",
-         va="top")
+U0V = 0.35   # impact parameter used for the drawing (clearer than the real 0.126)
+SNAPS = [(-2.0, "far apart"), (-0.9, "approaching"),
+         (0.0, "closest"), (1.4, "moving away")]
+# legend (two lines)
+for j, row in enumerate([[("o", LENS, "lens (red dwarf)", 7, None), ("+", NAVY, "true star position", 9, None)],
+                         [("o", SRC, "2 images of the star", 7, None), ("*", SRC, "light centre (Gaia)", 12, NAVY)]]):
+    ly = PY1 - 0.083 - j * 0.022
+    for i, (mk, col, lab, ms, mec) in enumerate(row):
+        lx = x0 + 0.016 + i * 0.112
+        bg.plot([lx], [ly], mk, ms=ms, color=col, mec=mec or col, mew=1.6 if mk == "+" else 0.8, alpha=0.9)
+        bg.text(lx + 0.008, ly, lab, fontsize=10, color=NAVY, va="center")
+T(x0 + PW / 2, PY1 - 0.142, "Gaia can't see the 2 images apart, only their\nlight centre ★, and that gets pushed aside",
+  10.5, ha="center", va="center", linespacing=1.2)
+CW, CH = PW / 2 - 0.010, 0.128
+cells = [(x0 + 0.007, PY1 - 0.290), (x0 + PW / 2 + 0.003, PY1 - 0.290),
+         (x0 + 0.007, PY1 - 0.430), (x0 + PW / 2 + 0.003, PY1 - 0.430)]
+for k, ((tau, lab), (cx, cy)) in enumerate(zip(SNAPS, cells)):
+    ax = fig.add_axes([cx, cy, CW, CH])
+    xh = 3.0
+    yh = xh * (CH * 9) / (CW * 16)
+    ax.set_xlim(-xh, xh)
+    ax.set_ylim(-yh - 0.25, yh - 0.25)
+    ax.axis("off")
+    bg.add_patch(FancyBboxPatch((cx, cy), CW, CH, boxstyle="round,pad=0,rounding_size=0.006",
+                                fc="white", ec=EDGE, lw=0.8, zorder=0.5))
+    Lx, Ly = tau, -U0V                       # lens relative to the source's true position
+    vx, vy = -Lx, -Ly
+    uu = np.hypot(vx, vy)
+    ex, ey = vx / uu, vy / uu
+    up, um = (uu + np.sqrt(uu**2 + 4)) / 2, (uu - np.sqrt(uu**2 + 4)) / 2
+    Atot = magnification(uu)
+    Ap, Am = (Atot + 1) / 2, (Atot - 1) / 2
+    Px, Py = Lx + up * ex, Ly + up * ey
+    Mx, My = Lx + um * ex, Ly + um * ey
+    Cx, Cy = (Ap * Px + Am * Mx) / Atot, (Ap * Py + Am * My) / Atot
+    ax.plot([-xh, xh], [Ly, Ly], color=LENS, lw=0.8, ls=(0, (1, 3)), alpha=0.5)   # lens track
+    ax.annotate("", xy=(Lx + 0.75, Ly), xytext=(Lx + 0.2, Ly),
+                arrowprops=dict(arrowstyle="-|>", color=LENS, lw=1.0, mutation_scale=9, alpha=0.7))
+    ax.add_patch(Ellipse((Lx, Ly), 2, 2, fc="none", ec=LENS, lw=1, ls=(0, (3, 2)), alpha=0.5, clip_on=False))
+    ax.plot(Lx, Ly, "o", ms=7, color=LENS, zorder=3)
+    for X, Y, Ai in ((Px, Py, Ap), (Mx, My, Am)):
+        ax.plot(X, Y, "o", ms=3 + 4.0 * np.sqrt(Ai), color=SRC, alpha=0.6, mec="none", zorder=2)
+    ax.plot(0, 0, "+", ms=10, mew=1.8, color=NAVY, zorder=4)
+    ax.plot(Cx, Cy, "*", ms=12, color=SRC, mec=NAVY, mew=0.9, zorder=5)
+    T(cx + 0.004, cy + CH - 0.006, f"{k + 1}  {lab}", 9.5, color=NAVY, ha="left", va="top", zorder=6)
+    T(cx + CW - 0.004, cy + 0.006, f"{Atot:.1f}× brighter" if Atot > 1.05 else "normal brightness",
+      8.5, color=GREY, ha="right", va="bottom", zorder=6)
 
-T(x0 + PW / 2, PY1 - 0.115, "While lensed, the star's image is\n"
-  "also pulled slightly sideways", 12, ha="center", va="center",
-  linespacing=1.3)
 T(x0 + PW / 2, PY0 + 0.108,
-  "Gaia saw the star's position move by\n"
-  "0.23 thousandths of an arcsec (mas):\n"
-  f"a 1-euro coin seen from ~{COIN_KM / 1e3:.0f},000 km",
-  11.5, ha="center", va="center", linespacing=1.25)
+  "Dashed circle: Einstein ring, θE = 0.65 mas.\n"
+  "Its size sets the mass. Max shift 0.23 mas\n"
+  f"= a 1-euro coin seen from ~{COIN_KM / 1e3:.0f},000 km",
+  11, ha="center", va="center", linespacing=1.25)
 T(x0 + PW / 2, PY0 + 0.035,
   "Detected at 6.6σ; checked against\n3,489 neighbouring stars",
   11.5, ha="center", va="center", linespacing=1.25, weight="bold")
