@@ -94,3 +94,14 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
 2. Long-timescale oddballs (dippers, slow fades, outbursts): select on skewness, Abbe value and trimmed range.
 3. Cross-match the leftovers with TESS, ZTF and WISE.
 4. Later: astrometric wobble (high RUWE) without an NSS solution, using epoch astrometry.
+
+## Review round 2 (2026-12-13, 80 slices downloaded: 49,417 sources, 22,564 new)
+- Driver: concatenates `data/chunks`, then rank → VSX → diagnose into `data/round2/`. The 12 round-1 sources are skipped. Top 30 new sources (RUWE < 1.4, no specific VSX type) were plotted.
+- 9/30 have a best period at the scan-law aliases (~0.083 d), so their periodograms are artefacts.
+- **Dominant class: Be stars** (hot, Teff 15–40 kK). They show chromatic outbursts that redden when brighter (disc build-up), or slow fades that get bluer (disc loss).
+  Examples: 465121941433605120 (= NSV 849), 2946383750160742400, 511264694938474368, 3033914530822194688. Expected and not novel.
+  To do: add a hot-star/Be veto (Teff > 12 kK and reddening when brighter) to the anomaly review.
+- Worth a second look:
+  - **184254444894167680**: a red giant (Teff 4590, log g 2.0, G 14.6) with two dips: ~0.25 mag (~BJD 2457300) and ~0.6 mag (~2457800). It gets **redder when fainter**. Dust obscuration (disc occultation or a mild R CrB-like event)? To do: check ASAS-SN.
+  - **1816846624497017856**: a hot star (bp_rp −0.07) with a single ~0.33 mag, ~60 d brightening in 2023 and slight reddening (+0.07). Most likely Be; a blended microlensing event is not excluded.
+- Conclusion: generic anomaly ranking finds mostly known physics. A dedicated microlensing filter would be more efficient (single symmetric achromatic bump, flat baseline).
