@@ -26,12 +26,20 @@ among the 56 alert-based events of arXiv:2611.24561.
 | Event | single achromatic brightening, peak BJD ≈ 2458014 (2017-09-24), ΔG ≈ 2.2 mag; confirmed independently in ASAS-SN V (no other brightening in ~15 yr) |
 | Photometric fit (Gaia G + ASAS-SN V) | PSPL with annual parallax: tE ≈ 48.6 d, u0 ≈ 0.126, blending fs ≈ 1 |
 | Microlensing parallax | Δχ² = 579 vs. no parallax; πE = (πE,N, πE,E) ≈ (−0.149, −0.546), \|πE\| ≈ 0.57 |
-| Astrometric microlensing (Gaia DR4 epoch astrometry, 59 transits / 517 CCD along-scan measurements) | θE = 0.68 ± 0.11 mas (6.1σ, Δχ² = 37.7); free-direction fit gives the lens–source motion axis at 70°, vs. 75° from the photometric πE |
-| Implied lens | M = θE/(κ πE) ≈ 0.15 M☉ at D_L ≈ 1.4 kpc, μ_rel ≈ 5 mas/yr; consistent with an unseen M dwarf (no blend light) |
+| Microlensing parallax, Gaia G alone | Δχ² ≈ 48 (0.01 mag floor), same πE,E; the asymmetry is not caused by ground-based systematics |
+| Astrometric microlensing (Gaia DR4 epoch astrometry, 59 transits / 517 CCD along-scan measurements) | θE = 0.66 ± 0.11 mas. **Significance about 4–5σ, depending on the noise model** (the transit-level noise is not yet calibrated). The axis and sign of the shift agree with the photometric πE |
+| Implied lens | M = θE/(κ πE) ≈ 0.14 M☉ (2σ range roughly 0.09–0.25) at D_L ≈ 1.5 kpc. Lens light is not required (fs ≈ 1), consistent with an M dwarf |
 
-Robustness checks, caveats and all numbers: [`docs/dr4_notes.md`](docs/dr4_notes.md).
-Open items: joint photometric + astrometric fit with full error budget, systematics review of
-DR4 epoch astrometry, ATLAS/other survey data.
+**Internal review** (independent AI referee, 2026-12-13): [`docs/review/`](docs/review/2026-12-13_internal_referee_report.md).
+Verdict: the event and the parallax are likely real; the astrometric mass is plausible but not proven.
+Main open issues:
+- The astrometric noise needs calibrating with nearby comparison stars.
+- A simple position step at ~2017.7 fits as well as lensing, so a DR4 calibration discontinuity must be ruled out.
+- πE,N is poorly constrained.
+- Xallarap (orbital motion of the source) has not been tested.
+
+A sign error in the trajectory's perpendicular component was found by the review and fixed (θE 0.68 → 0.66).
+Details and all numbers: [`docs/dr4_notes.md`](docs/dr4_notes.md).
 
 ![event](docs/figures/170329679884731008_event.png)
 ![parallax fit](docs/figures/170329679884731008_parallax.png)

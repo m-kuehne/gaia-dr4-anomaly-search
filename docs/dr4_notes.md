@@ -105,3 +105,21 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
   - **184254444894167680**: a red giant (Teff 4590, log g 2.0, G 14.6) with two dips: ~0.25 mag (~BJD 2457300) and ~0.6 mag (~2457800). It gets **redder when fainter**. Dust obscuration (disc occultation or a mild R CrB-like event)? To do: check ASAS-SN.
   - **1816846624497017856**: a hot star (bp_rp −0.07) with a single ~0.33 mag, ~60 d brightening in 2023 and slight reddening (+0.07). Most likely Be; a blended microlensing event is not excluded.
 - Conclusion: generic anomaly ranking finds mostly known physics. A dedicated microlensing filter would be more efficient (single symmetric achromatic bump, flat baseline).
+
+## Internal referee review (2026-12-13), `docs/review/2026-12-13_internal_referee_report.md`
+- Verdict: the event is likely real and the parallax is likely real. θE and the mass are plausible but not proven (about 4–5σ depending on the noise model; was quoted as 6.1σ).
+- Verified correct:
+  - AL projection and parallax-factor convention (checked against the ephemeris).
+  - Geocentric parallax formalism.
+  - Achromaticity.
+  - Signal timing: Δχ² at most 4.4 when the template's t0 is moved elsewhere.
+  - Not a magnitude-dependent bias (θE 0.70 without the magnified transits).
+  - Gaia G alone confirms the parallax (Δχ² ≈ 48).
+- **Fixed:** the β sign in `astrometry_fit.u_vec` mirrored the trajectory. Rerun: θE = 0.659 ± 0.108 mas, Δχ² = 37.4, M = 0.143 M☉, D_L = 1.48 kpc.
+  `parallax_fit.py` uses the same β form. That is harmless for photometry (it is equivalent to flipping the sign of u0), but it should be made consistent in a joint fit.
+- Open:
+  1. Transit-level noise (χ² 108.7/54 for 5 parameters) and same-day correlation → calibrate with 20–50 comparison stars (G 13.5–14.5, within 1°).
+  2. A position step at t0 fits as well as lensing (Δχ² 28.4) → look for a common ~0.3 mas jump near 2017.7 in the comparison stars; run injection–recovery tests.
+  3. πE,N is poorly constrained; test xallarap.
+  4. Joint MCMC.
+  5. Gaia alerts CSV, ATLAS, ADS, `vari_epoch_flags`.

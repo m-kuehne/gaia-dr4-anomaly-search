@@ -48,14 +48,16 @@ def u_vec(p, t, u0_sign):
     u0 = u0_sign * abs(u0)
     ds = pf.sun_offset(t)
     tau = (t - t0) / tE + piEN * ds[:, 0] + piEE * ds[:, 1]
-    beta = u0 - piEN * ds[:, 1] + piEE * ds[:, 0]
     piE = np.hypot(piEN, piEE)
     e_mu = np.array([piEN, piEE]) / piE  # relative proper motion direction (N, E)
     e_perp = np.array([-e_mu[1], e_mu[0]])
-    # piE is along the lens motion relative to the source, so the source position
-    # relative to the lens (which sets the centroid shift) is the negative of this.
-    # Checked empirically: a free-direction scan prefers the axis 70/250 deg vs piE 75/255 deg,
-    # and with this sign thetaE comes out positive.
+    # Perpendicular offset must be the projection of piE*ds onto e_perp (Gould 2004:
+    # beta = u0 + piE x ds). The earlier "- piEN*dsE + piEE*dsN" mirrored the trajectory
+    # about the motion axis (found by independent review 2026-12-13; thetaE 0.683 -> ~0.66).
+    beta = u0 + piEN * ds[:, 1] - piEE * ds[:, 0]
+    # The vector (tau, beta) is the lens position relative to the source along the lens-source
+    # relative proper motion. The centroid shift follows the source image relative to the lens,
+    # so the sign is reversed (derived from the definition, not chosen from the sign of thetaE).
     return -(np.outer(tau, e_mu) + np.outer(beta, e_perp))  # (n, 2) N, E
 
 
