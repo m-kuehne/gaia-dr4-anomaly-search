@@ -65,8 +65,28 @@ Numbers marked (~) came from a summarised read of the papers and still need chec
 - **Not previously reported (quick checks):** nothing in SIMBAD within 30″ (CfA mirror) and nothing in TNS within 10″.
   A web search found other 2017 anticentre events at other positions (TCP J05074264+2447555, ASASSN-V J044558.57+081444.6), not this one.
   Not yet checked: ADS full text, ATel/CBAT archives, Gaia Alerts web index, ATLAS forced photometry (needs an account).
-- **Ideas for more:** Gaia DR4 has 68 epoch XP spectra and 26 RVS RV epochs for this star. Spectra taken during magnification should be unchanged (a lensing test).
-  Gaia epoch astrometry during the event may show an astrometric-microlensing centroid shift, which would give the lens mass.
+### Parallax fit (`src/parallax_fit.py`, geocentric, t0,par = 2458012.0)
+- ASAS-SN V + Gaia G: χ² 838 → 259 with annual parallax (Δχ² = 579 for 2 extra parameters; χ²/dof = 259/308).
+  Result: t0 = 2458012.85, u0 = ±0.126, tE = 48.6 d, πE = (N −0.149, E −0.546), |πE| = 0.566. fs: V 0.95, G 1.00.
+- ASAS-SN V alone gives Δχ² = 291 and the same πE,E (−0.57). Dropping single Gaia points leaves it stable (Δχ² 507–585).
+- Caveat: systematics in ground data at the start or end of the observing season can mimic parallax. ATLAS/ZTF-era data would help (ZTF only started in 2018).
+
+### Astrometric microlensing (`src/astrometry_fit.py`, DR4 golden-sample epoch astrometry)
+- 59 transits and 517 AL CCD centroids. Per-CCD error with a 0.1 mas floor gives χ²/dof = 0.62 for the 5-parameter fit, so the errors are if anything overestimated.
+- Shift model with direction fixed by the photometric πE and only θE free:
+  **θE = 0.683 ± 0.111 mas (6.1σ), Δχ² = 37.7 for 1 parameter** (u0 < 0; u0 > 0 gives 0.656, Δχ² 34.8).
+- **Independent direction check:** with the trajectory direction free, the astrometry alone picks the axis 70°/250°, while the photometric πE axis is 75°/255°.
+- Robustness: leave-one-transit-out θE ranges 0.65–0.72. Without the magnified epochs (BJD 2457950–2458030), θE = 0.75 ± 0.17 with Δχ² 19.6, so this is not a brightness-dependent centroid bias.
+  The signal is carried by epochs months before and after the peak (as 1/u), as expected.
+- **Lens:** M = θE / (κ πE) ≈ **0.15 Msun**, π_rel = 0.39 mas, π_L ≈ 0.70 mas → **D_L ≈ 1.4 kpc**, μ_rel = θE/tE ≈ 5.1 mas/yr.
+  This is consistent with fs ≈ 1: an M dwarf of ~0.15 Msun at 1.4 kpc has V ≈ 25.
+- Not yet propagated: a joint photometry + astrometry fit with full error budget (πE uncertainty, error floor choice).
+- Skipped for now: the epoch XP/RVS spectra test, which adds little after the achromatic BP/RP check.
+
+### Literature status
+- Not in arXiv:2611.24561 (Wicker et al., A&A accepted; 56 Gaia-alert events with PSPL+parallax whose mass is "verifiable in DR4").
+  Their sample is alert-based only and does not cover non-alerted events. Their best cases have similar parameters (e.g. Gaia19bcm: tE 32 d, |πE| 0.53).
+- Related methods: arXiv:2611.40017 (photometry-constrained astrometric microlensing fits in DR4 simulations); arXiv:2609.10705 (predictions).
 
 ## Candidate directions
 1. Bright (G < 15) strongly variable sources with no class or high `prob_other`.
