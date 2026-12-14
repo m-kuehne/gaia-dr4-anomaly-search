@@ -1,5 +1,5 @@
 """Exit (to wake the assistant) when the triage shows new unreviewed candidates worth a look,
-or when the search stalls or finishes. Polls every 10 minutes.
+or when the search stalls or finishes. Polls every 2 minutes.
 
 interesting = not artefact/known/known variable/impostor, no verdict yet, not seen before, and
               not colour-inconsistent, and (>= 3 Gaia visits in the event, or colour-consistent, or G < 16)
@@ -50,7 +50,7 @@ def main():
             print(new[["rank", "source_id", "zone", "l", "b", "g_med", "tE", "u0", "fs", "amax", "dchi2", "n_vis", "colour_ok"]].round(2).to_string(index=False))
             SEEN.write_text("\n".join(str(s) for s in seen | set(new.source_id)))
             return
-        time.sleep(600)
+        time.sleep(120)
 
 
 if __name__ == "__main__":

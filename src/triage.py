@@ -56,6 +56,9 @@ def gaia_info(sids) -> pd.DataFrame:
     cache = TRI / "gaia_info.parquet"
     old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
     new = [int(s) for s in sids if s not in set(old.source_id)]
+    down = TRI / "tap_down.txt"  # after a failure, skip the archive for 20 min (e.g. maintenance)
+    if down.exists() and time.time() - down.stat().st_mtime < 1200:
+        new = []
     if new:
         import gaia_tap
         rows = []
@@ -63,10 +66,12 @@ def gaia_info(sids) -> pd.DataFrame:
             ids = ",".join(map(str, new[i:i + 400]))
             try:
                 t = gaia_tap.query("SELECT source_id, ra, dec, l, b, phot_g_mean_mag, bp_rp, ruwe, parallax, "
-                                   f"parallax_error FROM gaiadr4.gaia_source WHERE source_id IN ({ids})", retries=3)
+                                   f"parallax_error FROM gaiadr4.gaia_source WHERE source_id IN ({ids})", retries=1)
                 rows.append(t.to_pandas())
             except Exception as ex:  # noqa: BLE001
                 log("triage", f"gaia_source query failed ({type(ex).__name__}); HEALPix positions used for {len(new[i:i + 400])}")
+                down.write_text(f"{type(ex).__name__}: {ex}")
+                break
         if rows:
             got = pd.concat(rows, ignore_index=True)
             got.columns = [c.lower() for c in got.columns]
@@ -172,7 +177,7 @@ def g_only(c: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["source_id", "gonly_n", "gonly_ratio", "g_only"])
 
 
-def colour_test(c: pd.DataFrame, max_new: int = 60) -> pd.DataFrame:
+def colour_test(c: pd.DataFrame, max_new: int = 15) -> pd.DataFrame:
     """Fit BP and RP with the G-band magnification curve (free Fs, Fb per band)."""
     cache = TRI / "colour.parquet"
     old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
@@ -180,7 +185,7 @@ def colour_test(c: pd.DataFrame, max_new: int = 60) -> pd.DataFrame:
     rows = []
     if todo:
         import lightcurves
-        lcs = lightcurves.fetch(todo, out_dir=ROOT / "data" / "lc")
+        lcs = lightcurves.fetch(todo, out_dir=ROOT / "data" / "lc", workers=8)
         for sid in todo:
             r = c.loc[c.source_id == sid].iloc[0]
             row = {"source_id": sid}
@@ -244,17 +249,31 @@ def plot(r, path):
     fig.tight_layout(); fig.savefig(path, dpi=80); plt.close(fig)
 
 
+_T0 = [0.0]
+
+
+def _lap(stage):
+    now = time.time()
+    if _T0[0]:
+        log("triage", f"  {stage}: {now - _T0[0]:.0f} s")
+    _T0[0] = now
+
+
 def run_once():
+    _T0[0] = time.time()
     job = Job("triage", None, "candidate triage")
     c = load_candidates()
     log("triage", f"{len(c)} candidates from {len(list((SRCH / 'fits').glob('*.parquet')))} processed files")
     c = c.merge(gaia_info(c.source_id), on="source_id", how="left")
+    _lap("load+gaia_info")
     c["zone"] = zone_of(c.l.values, c.b.values)
     c = c.merge(lc_flags(c), on="source_id", how="left")
+    _lap("lc_flags")
     c["single_visit"] = c.n_vis.fillna(0) < 2
     c["outlier_prone"] = c.out_frac.fillna(0) > 0.05
     c["high_ruwe"] = c.ruwe.fillna(1) > 1.4
     c["epoch_cluster"] = epoch_cluster(c)
+    _lap("epoch_cluster")
     dr4, og, ogc = known_catalogues()
     from astropy.coordinates import SkyCoord
     import astropy.units as u
@@ -277,10 +296,12 @@ def run_once():
     vt = c.vsx.astype(str).str.split(" ").str[-1]
     c["known_variable"] = (c.vsx != "") & ~vt.isin(xk.GENERIC) & ~vt.str.contains("ML|EP|ULENS", na=False)
     c["known"] = c.known_gaia_dr4 | (c.known_ogle != "")
+    _lap("catalogues+VSX")
     fresh = c[~c.artefact & ~c.known]
     col = colour_test(fresh.sort_values("dchi2", ascending=False))
     c = c.merge(col, on="source_id", how="left")
     c = c.merge(g_only(c), on="source_id", how="left")
+    _lap("colour+g_only")
     c["g_only"] = c.g_only.astype("boolean").fillna(False).astype(bool)
     c["artefact"] = c.artefact | c.g_only
     both = c.bp_dchi2.notna() & c.rp_dchi2.notna()
@@ -303,6 +324,7 @@ def run_once():
     except Exception as ex:  # noqa: BLE001
         log("triage", f"ASAS-SN check skipped: {ex}")
         c = c.assign(asassn_repeat=False, asassn_variable=False)
+    _lap("asassn")
     # manual follow-up verdicts (docs/followup/verdicts.csv): rejected candidates drop out of the list
     vf = ROOT / "docs" / "followup" / "verdicts.csv"
     v = pd.read_csv(vf) if vf.exists() else pd.DataFrame(columns=["source_id", "verdict", "reason"])
@@ -321,6 +343,7 @@ def run_once():
         p.unlink()
     for _, r in top.iterrows():
         plot(r, TRI / "plots" / f"{r['rank']:03d}_{r.source_id}.png")
+    _lap("rank+plots")
     n_new = int((~c.artefact & ~c.known & ~c.known_variable & ~c.impostor).sum())
     summary = (f"{len(c)} candidates: artefacts {int(c.artefact.sum())} (single-visit {int(c.single_visit.sum())}, G-only {int(c.g_only.sum())}, "
                f"epoch clusters {int(c.epoch_cluster.sum())}); known {int(c.known.sum())} "
@@ -336,7 +359,7 @@ def run_once():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--watch", action="store_true")
-    ap.add_argument("--step", type=int, default=300)
+    ap.add_argument("--step", type=int, default=20)
     a = ap.parse_args()
     if not a.watch:
         run_once()
@@ -351,7 +374,7 @@ def main():
             except Exception as ex:  # noqa: BLE001
                 log("triage", f"FAILED {type(ex).__name__}: {ex}")
             last = n
-        time.sleep(900)
+        time.sleep(60)
 
 
 if __name__ == "__main__":
