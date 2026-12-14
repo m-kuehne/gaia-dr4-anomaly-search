@@ -296,8 +296,17 @@ def dr3_pqso(ids) -> dict:
 def milliquas(ids) -> dict:
     """Known AGN/quasar within 3" in Milliquas (VII/290, via VizieR) at the exact DR3 position.
     1 match, 0 none; failed lookups not cached."""
+    return cat_match(ids, "VII/290", "Name,Type,z", "milliquas")
+
+
+def vsx_match(ids) -> dict:
+    """Known variable (any type) within 3" in VSX (B/vsx/vsx) at the exact DR3 position."""
+    return cat_match(ids, "B/vsx/vsx", "Name,Type", "vsx_match")
+
+
+def cat_match(ids, catalog: str, outcols: str, cache_name: str) -> dict:
     import requests
-    cache = OUT / "milliquas.csv"
+    cache = OUT / f"{cache_name}.csv"
     known = pd.read_csv(cache) if cache.exists() else pd.DataFrame(columns=["source_id", "mq"])
     have = dict(zip(known.source_id.astype("int64"), known.mq))
     new = []
@@ -317,8 +326,8 @@ def milliquas(ids) -> dict:
                     val = 0
                     break
                 ra, de = float(rows[0][1]), float(rows[0][2])
-                tx = requests.get(f"https://{host}/viz-bin/asu-tsv?-source=VII/290&-c={ra}{de:+}&-c.rs=3"
-                                  "&-out=Name,Type,z", timeout=60).text
+                tx = requests.get(f"https://{host}/viz-bin/asu-tsv?-source={catalog}&-c={ra}{de:+}&-c.rs=3"
+                                  f"&-out={outcols}", timeout=60).text
                 if "QUERY_STATUS=ERROR" in tx or "<html" in tx[:500].lower() or "#RESOURCE" not in tx:
                     continue
                 lines = tx.splitlines()
@@ -436,6 +445,9 @@ def run_dimming():
         d["deep_dimming"] = d.deep_dimming & (d.pqso <= 0.5)  # NaN (lookup failed): wait for the next pass
         mq = milliquas(d.source_id[d.deep_dimming])
         d["deep_dimming"] = d.deep_dimming & (d.source_id.map(lambda x: mq.get(int(x), np.nan)) == 0)
+        vx = vsx_match(d.source_id[d.deep_dimming])
+        d["vsx_known"] = d.source_id.map(lambda x: vx.get(int(x), np.nan))
+        d["deep_dimming"] = d.deep_dimming & (d.vsx_known == 0)
     # contamination by a bright neighbour (>= 2 mag brighter within 4"): fakes dips/brightenings
     d["ra"], d["dec"] = lon.deg, lat.deg
     d["nb_dmag"] = np.nan
