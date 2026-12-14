@@ -40,3 +40,6 @@ source_id,verdict,reason
 4674297403130482048,doubtful,"non-lens highlat_burst: isolated 1 mag spikes on single visits (BJD 2458100, 2458385) on a noisy baseline; scan artefacts or stellar flares, nothing to follow"
 4673291384351392640,rejected,"non-lens highlat_burst: single-transit spike (rule now requires >= 2 bright transits)"
 4075568344919933568,doubtful,"lens-like 0.5 mag brightening 2016-17 (3 visits, peak in solar conjunction, tE~115 d unconstrained); not in TNS; but a 2-parameter DR3 source (no colour/parallax) 1.26 arcsec from a G 17.9 VSX eclipsing binary, so scan-dependent blending is likely"
+2804516135646880512,rejected,"non-lens highlat_burst: at BJD ~2457810 bright (15.0) and normal/faint (16.5-16.7) transits are mixed within days: scan contamination"
+3499383398225715712,rejected,"non-lens highlat_burst: at BJD ~2457530 bright (13.0) and faint (14.8) transits are mixed: scan contamination"
+1328757431346007680,doubtful,"non-lens highlat_burst: 1.3 mag in G on one visit (2 transits), BP weakly brighter; G 18.7 at b=+45, possible dwarf-nova normal outburst or flare; too little data"
