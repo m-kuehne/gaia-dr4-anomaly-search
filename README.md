@@ -70,6 +70,50 @@ single-lens (PSPL) models to every star brighter than G = 19.5 with significant 
 (batched grid plus gradient refinement). The Galactic plane is processed first. Validation: the event above is recovered
 (Δχ² ≈ 1.7×10⁶) and is the only candidate among the ~100k stars of its file.
 
+## Further candidates from the running search
+
+> **Status: candidates, not peer-reviewed.** Listed here only if they passed our artefact checks and we found no
+> earlier report. Each row links to its notes. Feedback and pointers to earlier reports are very welcome (open an issue).
+> Last updated 2026-12-14. About a third of the sky has been searched so far.
+
+Every candidate the search raises is reviewed by hand. All verdicts, including rejected and already-known objects,
+are in [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv). As of 2026-12-14 there are 68 reviews: 37 artefacts or
+ordinary variables, 12 doubtful, 13 known objects, and the ones below.
+
+### Microlensing events not found in any catalogue we checked
+
+| Gaia DR4 source_id | Position (RA, Dec) | Peak | Event | Confirmation | Notes |
+|---|---|---|---|---|---|
+| 170329679884731008 | 60.10738, +32.59095 | 2017-09-24 | ΔG 2.2 mag, tE 48 d, lens mass 0.14 M☉ | ASAS-SN V, Gaia astrometry | Candidate 1 above |
+| 4143806609213044608 | 269.77087, −17.77351 | 2018-08-21 | ΔG 1.2 mag, tE 24 d, u0 0.25 | ASAS-SN V/g | [notes](docs/followup/4143806609213044608.md); just outside the OGLE and KMTNet fields |
+| 4052231068882375296 | 274.53221, −27.62115 | 2017-05-13 | ΔG 0.9 mag, tE 5–10 d | ASAS-SN V (blended) | [Gaia light curve](docs/followup/4052231068882375296_gaia.png); no repeat in ASAS-SN 2018–2026 |
+| 4090666220147659392 | 274.68447, −21.62717 | 2015-04 | ΔG 1.8 mag, tE 150–210 d, achromatic | Gaia G/BP/RP only | [Gaia light curve](docs/followup/4090666220147659392_gaia.png); the 2015 Gaia and MOA alert lists are not yet checked |
+
+Checked for each event: the Gaia DR4 microlensing catalogue (Wyrzykowski et al. 2026), OGLE-IV EWS 2014–2019,
+KMTNet 2016–2025, TNS (where Gaia Science Alerts are reported), and VSX. SIMBAD and VSX checks for the last two are
+still pending, because VizieR was down.
+
+### Long dimmings
+
+A separate detector in the same pass ([`src/oddity.py`](src/oddity.py), review in [`src/nonlens.py`](src/nonlens.py))
+looks for stars that fade for weeks and recover. A dimming is kept only if BP and RP fade too, and if the other stars
+observed in the same scans are unaffected ([`src/same_scan.py`](src/same_scan.py)).
+
+| Gaia DR4 source_id | Object | Dimming | Notes |
+|---|---|---|---|
+| 1211746751082986880 | WDJ151325.92+184027.05: cool DA white dwarf at 92 pc | 0.45–0.67 mag, ≥ 52 d, early 2017 | [notes](docs/followup/1211746751082986880.md). As far as we can tell, a dimming of weeks on a white dwarf has not been reported. Candidate occultation by debris or a dusty structure. ZTF check pending. |
+| 443453449168206464 | distant reddened star (Teff ≈ 5200 K, A_G ≈ 1.8), l 144.7°, b −3.0° | 0.8 mag, 55–320 d, 2017 | [light curve](docs/followup/443453449168206464_lc.png). Possibly an eclipse by a disk or a young star with dust (known classes). |
+
+![white dwarf dimming](docs/followup/1211746751082986880_lc.png)
+
+### Dormant black holes: a negative result
+
+[`src/dark_companions.py`](src/dark_companions.py) and [`src/bh_vet.py`](src/bh_vet.py) compute the mass of an unseen
+companion for all 4.3 million astrometric orbits in DR4. The 25 black holes DPAC named are reproduced to within 1% (median).
+Outside DPAC's black-hole table, 629 orbits need a companion heavier than 3 M☉. All but three could hide ordinary stars,
+and those three have poorly measured orbits. **We find no black hole that DPAC missed.** The neutron-star range
+(1.4–3 M☉, 11,214 orbits) is being checked.
+
 ## Setup
 
 ```powershell
