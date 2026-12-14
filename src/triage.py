@@ -190,9 +190,19 @@ def bright_neighbour(c: pd.DataFrame, max_new: int = 40) -> pd.DataFrame:
     for r in todo:
         url = ("https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I/355/gaiadr3"
                f"&-c={r.ra}+{r.dec:+}&-c.rs={60 if r.pos_approx else 5}&-out=Source,Gmag,_r&-sort=_r")
-        try:
-            txt = requests.get(url, timeout=60).text
-        except requests.RequestException:
+        txt = None
+        for host in ("vizier.cfa.harvard.edu", "vizier.cds.unistra.fr"):
+            try:
+                tx = requests.get(url.replace("vizier.cfa.harvard.edu", host), timeout=60).text
+            except requests.RequestException:
+                continue
+            # a failed query (database down, HTML error page) must not be cached as "no neighbour"
+            if "QUERY_STATUS=ERROR" in tx or "<html" in tx[:500].lower() or "\nSource\t" not in tx:
+                continue
+            txt = tx
+            break
+        if txt is None:
+            log("triage", "bright-neighbour: VizieR unavailable (CfA and CDS), will retry next pass")
             break
         lines = [ln.strip() for ln in txt.splitlines() if ln.strip() and not ln.startswith("#") and ln.strip()[0].isdigit()]
         t = pd.read_csv(io.StringIO("\n".join(lines)), sep="\t", names=["src", "gmag", "r"])
@@ -207,7 +217,8 @@ def bright_neighbour(c: pd.DataFrame, max_new: int = 40) -> pd.DataFrame:
         rows.append(dict(source_id=r.source_id, in_dr3=bool(len(me)),
                          dr3_has_phot=bool(len(me) and np.isfinite(me.gmag.iloc[0])),
                          nb_dmag=float(r.g_med - nb.gmag.min()) if len(nb) else np.nan,
-                         nb_sep=float(sep[nb.index].min()) if len(nb) else np.nan))
+                         nb_sep=float(sep[nb.index].min()) if len(nb) else np.nan,
+                         cone_gmin=float(t.gmag.min()) if len(t) and t.gmag.notna().any() else np.nan))
     new = pd.DataFrame(rows)
     allc = pd.concat([old, new], ignore_index=True).drop_duplicates("source_id", keep="last") if len(new) else old
     if len(allc):

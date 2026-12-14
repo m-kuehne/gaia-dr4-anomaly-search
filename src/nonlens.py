@@ -212,8 +212,13 @@ def run():
             q["g_med"] = q["base"] if "base" in q else np.nan
             nb = triage.bright_neighbour(q[["source_id", "ra", "dec", "g_med", "pos_approx"]])
             if len(nb) and "nb_dmag" in nb:
-                f = f.drop(columns="nb_dmag").merge(nb[["source_id", "nb_dmag"]], on="source_id", how="left")
+                cols = [c for c in ["source_id", "nb_dmag", "in_dr3", "cone_gmin"] if c in nb]
+                f = f.drop(columns="nb_dmag").merge(nb[cols], on="source_id", how="left")
                 bad = f.nb_dmag.notna()
+                # not in DR3 at all (DR4-only source) with a much brighter star within ~1': likely a spurious
+                # detection on a bright star's image (ghost / diffraction feature)
+                if "cone_gmin" in f:
+                    bad |= (f.in_dr3 == False) & (f.cone_gmin < f.base - 2)  # noqa: E712
                 f.loc[bad, "types"] = ""
                 for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
                     f.loc[bad, t_] = False
