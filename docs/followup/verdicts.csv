@@ -17,3 +17,4 @@ source_id,verdict,reason
 4066678587329650304,doubtful,"bulge; 0.2 mag in 2 visits on either side of an unsampled peak; plausible ordinary bulge event, low information"
 5862829478064635648,rejected,"Gaia sees only a 2-yr decline from the start of the data; VSX GDS variable; ASAS-SN g brightens 0.2 mag in 2024-25"
 4143806609213044608,new-event,"2018-08 PSPL event (tE 24 d, u0 0.25, peak G 14.2) confirmed by ASAS-SN V/g; not in Gaia DR4 ML cat., OGLE/KMTNet (outside footprints), TNS; parallax and thetaE unconstrained"
+5330385371638065280,doubtful,"G 18.7 plane; peak is a single epoch (-1.7 mag), two shoulder visits plausible, but star shows 0.2-0.3 mag single-epoch outliers elsewhere; BP/RP sparse"
