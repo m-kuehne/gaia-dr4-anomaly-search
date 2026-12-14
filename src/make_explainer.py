@@ -185,16 +185,33 @@ T(10, 10.6, "not to scale", 9.5, color=GREY, ax=ax1, ha="right", va="top",
 # ================================================================ panel 2
 x0 = PX[1]
 ax2 = fig.add_axes([x0 + 0.045, PY0 + 0.125, PW - 0.062, PY1 - PY0 - 0.23])
+# best-fit model with annual parallax (src/parallax_fit.py, Gaia G + ASAS-SN V), and the real data:
+# ASAS-SN V (small grey, the shape of the curve) and Gaia BP / RP (the colour test), each as flux
+# relative to its own quiet level (blending fs ~ 1, so this is the magnification)
+import sys
+import pandas as pd
+sys.path.insert(0, str(ROOT / "src"))
+import parallax_fit as pf  # noqa: E402
+P_BEST = np.load(ROOT / "data" / "followup" / "parallax_best.npy")
+T0_EV = P_BEST[0]
 t = np.linspace(-165, 115, 1000)
-u = np.sqrt(U0 ** 2 + (t / TE) ** 2)
-A = magnification(u)
+A = pf.magnification(P_BEST, T0_EV + t, pf.sun_offset(T0_EV + t))
 ax2.plot(t, A, color=SRC, lw=2.6, zorder=2)
-rng = np.random.default_rng(3)
-for band, col, off in (("blue", BLUE_BAND, -3.0), ("red", RED_BAND, 3.0)):
-    tt = np.sort(rng.uniform(-150, 100, 30)) + off
-    uu = np.sqrt(U0 ** 2 + (tt / TE) ** 2)
-    ax2.plot(tt, magnification(uu) * (1 + rng.normal(0, 0.025, tt.size)),
-             "o", ms=5, color=col, mec="white", mew=0.6, zorder=3)
+_a = pd.read_csv(ROOT / "data" / "followup" / "asassn_1222334_red.csv", comment="#")
+_a = _a[(_a.detected == 1) & ((_a.quality & 0x0613) == 0) & (_a.mag_err < 0.1) & (_a.band == "V")]  # V only (2017)
+_ta = _a.bjd.values - T0_EV
+_base = np.median(_a.mag.values[np.abs(_ta) > 150])
+_w = (_ta > -160) & (_ta < 110)
+ax2.plot(_ta[_w], 10 ** (-0.4 * (_a.mag.values[_w] - _base)), "o", ms=3.2, color="#9aa3b2", alpha=0.7,
+         mec="none", zorder=2.5)
+_g = pd.read_parquet(ROOT / "data" / "lc" / "170329679884731008.parquet")
+for band, col, dx in (("bp", BLUE_BAND, -2.2), ("rp", RED_BAND, 2.2)):
+    _t = _g[f"{band}_obs_time"].values + 2455197.5 - T0_EV
+    _m = _g[f"{band}_mag"].values
+    _b = np.nanmedian(_m[np.abs(_t) > 150])
+    _w = (_t > -160) & (_t < 110) & np.isfinite(_m)
+    # BP and RP are shifted 2.2 d apart so both stay visible (they are simultaneous)
+    ax2.plot(_t[_w] + dx, 10 ** (-0.4 * (_m[_w] - _b)), "o", ms=8, color=col, mec="white", mew=0.9, zorder=4)
 ax2.set_xlim(-160, 110)
 ax2.set_ylim(0, 9.0)
 ax2.set_yticks([1, 4, 8])
@@ -219,8 +236,10 @@ ax2.text(-155, 6.9, "(parallax, πE)", fontsize=9.5, color=GREY, va="top")
 yb = PY0 + 0.033
 bg.plot([x0 + 0.020], [yb + 0.010], "o", ms=7, color=BLUE_BAND)
 bg.plot([x0 + 0.020], [yb - 0.012], "o", ms=7, color=RED_BAND)
-T(x0 + 0.033, yb, "Same in every colour → it is not\nthe star itself changing",
+T(x0 + 0.033, yb, "Gaia blue & red light rise together\n→ not the star itself changing",
   11.5, va="center", linespacing=1.25)
+ax2.plot([32], [5.3], "o", ms=4, color="#9aa3b2")
+ax2.text(37, 5.3, "ASAS-SN\n(ground)", fontsize=9.5, color=GREY, va="center", linespacing=1.1)
 
 # ================================================================ panel 3
 # Four snapshots of the sky around the star, in units of the Einstein radius (to scale).
