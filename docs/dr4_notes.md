@@ -253,3 +253,10 @@ Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.
 - Bulge (l 4.69, b −5.58), G 16.0, RA 274.532210, Dec −27.621146. Gaia: achromatic +0.9 mag at BJD 2457880.6 (2017-05-14), rising from +0.23 at 2457866; tE ~10 d.
 - ASAS-SN V (star 65342905, blended with a G 16.3 star 6″ away) confirms it: +0.4 mag from 2457873 to 2457891, peak 2457879; PSPL t0 2457879.0, tE ~5 d, Δχ² 102. No repeat in 912 g nights 2018–2026.
 - Not in the Gaia DR4 microlensing catalogue, OGLE EWS (nearest event 593″), KMTNet 2016–2025 or TNS. Short and faint, so no mass.
+
+### Stage A, black holes (2026-12-14)
+- `src/dark_companions.py`: dark-companion mass from a0, parallax, period and the DPAC primary mass (nss_masses, matched by source_id) for 4.34M orbital solutions. Parallaxes are corrected by +0.058 mas (median `tentative_parallax_bias` of DPAC's BH table); without it masses come out ~25% high.
+- Validation: the 25 named DPAC black holes in the orbit table come out at a median 1.01× DPAC's m2 (0.96–1.19).
+- Outside DPAC's BH table, 629 orbits have m2 (16% lower bound) > 3 M☉.
+- `src/bh_vet.py` luminous-companion test (an inner pair of two main-sequence stars of m2_lo/2 must be ≥ 2× brighter than the whole system after the maximum ApXp extinction): all 25 named BHs pass (margins 1.5–13.7 mag); of the 629, 626 could hide stars and the 3 that pass are OrbitalPoorlyConstrained with a0 S/N 1–5. **No new black hole in the DR4 orbit catalogue**: DPAC's table appears complete for massive dark companions.
+- Next: the neutron-star range (11,214 good-quality orbits with m2_lo > 1.4 M☉).
