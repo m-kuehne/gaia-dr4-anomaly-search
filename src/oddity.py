@@ -36,6 +36,12 @@ def run(sid, t, f, e, name: str) -> dict:
     sid, t, f, e = sid[o], t[o], f[o], e[o]
     m = ZP - 2.5 * np.log10(f)
     em = 1.0857 * e / f
+    # duplicate transits (two G values for one instant, typically a spurious faint twin without BP/RP):
+    # both copies are excluded from the extremes and deviant-epoch counts
+    tw = np.zeros(len(t), bool)
+    dup = (np.diff(t) < 0.01) & (sid[1:] == sid[:-1])
+    tw[1:] |= dup
+    tw[:-1] |= dup
     uniq, start, cnt = np.unique(sid, return_index=True, return_counts=True)
     gi = np.repeat(np.arange(len(uniq)), cnt)
     s_m = pd.Series(m)
@@ -55,14 +61,16 @@ def run(sid, t, f, e, name: str) -> dict:
     num = np.bincount(gi[1:][same], weights=dd[same], minlength=len(uniq))
     eta = num / np.maximum((cnt - 1) * var, 1e-12)
     # 2nd extremes
-    o2 = np.lexsort((m, gi))
-    ms = m[o2]
+    m_x = m.copy()
+    m_x[tw] = med[gi][tw]
+    o2 = np.lexsort((m_x, gi))
+    ms = m_x[o2]
     amp_up = med - ms[start + 1]
     amp_dn = ms[start + cnt - 2] - med
     # deviant epochs
     noise = np.sqrt(em**2 + s_int[gi] ** 2)
-    brt = (-dev > np.maximum(4 * noise, 0.1))
-    dim = (dev > np.maximum(4 * noise, 0.1))
+    brt = (-dev > np.maximum(4 * noise, 0.1)) & ~tw
+    dim = (dev > np.maximum(4 * noise, 0.1)) & ~tw
     n_brt = np.bincount(gi, weights=brt, minlength=len(uniq)).astype(int)
     n_dim = np.bincount(gi, weights=dim, minlength=len(uniq)).astype(int)
     st = pd.DataFrame(dict(source_id=uniq, n=cnt, gmed=med, sig=sig, s_int=s_int, skew=skew, eta=eta,

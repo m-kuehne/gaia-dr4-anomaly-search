@@ -236,3 +236,11 @@ The first 5,686 files were searched before items 2–4 existed:
 - `src/wake_on_candidates.py` also wakes on new non-lens flags and deep dimmings.
 
 **New lensing candidates:** 5863499080621244928 (G 14.7, 0.3 mag 2017–18 hump) is rejected: the star is variable outside the event (ASAS-SN g bumps 2020–26), RUWE 1.58. It is the same kind of star as 5313602357441637888.
+
+**Dimming review, first round (2026-12-14):** all 9 deep dimmings found so far were artefacts or known objects, so the review now also requires:
+- **No duplicate transits:** two G values recorded for the same instant (Δt < 0.01 d) are excluded from the extremes. The spurious twin is typically several magnitudes faint and has no BP/RP.
+- **BP/RP confirmation:** ≥ 3 dim G epochs must also be fainter in BP or RP by ≥ 25% of the G drop. A dip seen only in G comes from truncated windows or a blend.
+- **Sustained dip:** ≥ 3 separate Gaia visits inside the dip, and a flat baseline outside it (robust scatter < 0.06 mag). This rejects slow variables, e.g. a quasar with PQSO 1.0.
+- **No bright neighbour:** no star ≥ 2 mag brighter within 4″. One case had a G 15.0 star 0.85″ away.
+
+Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.

@@ -234,8 +234,14 @@ def run_dimming():
     for sid in d.source_id:
         g = lcs.get(int(sid))
         if g is None:
-            rows.append(dict(source_id=sid, win_frac=np.nan, dim_visits=0, dim_dates=""))
+            rows.append(dict(source_id=sid, win_frac=np.nan, dim_visits=0, dim_dates="", n_dim_lc=0))
             continue
+        t0_ = g.t.values
+        tw = np.zeros(len(t0_), bool)
+        dup = np.diff(t0_) < 0.01
+        tw[1:] |= dup
+        tw[:-1] |= dup
+        g = g[~tw]
         m = ZP - 2.5 * np.log10(g.f.values)
         t = g.t.values
         med = np.median(m)
@@ -243,17 +249,19 @@ def run_dimming():
         dim = (m - med) > np.maximum(4 * sig, 0.1)
         td = t[dim]
         if len(td) < 2:
-            rows.append(dict(source_id=sid, win_frac=0.0, dim_visits=len(td), dim_dates=""))
+            rows.append(dict(source_id=sid, win_frac=0.0, dim_visits=len(td), dim_dates="", n_dim_lc=len(td)))
             continue
         eps = np.split(td, np.nonzero(np.diff(td) > 60)[0] + 1)
         main = max(eps, key=len)
         inwin = (t >= main[0]) & (t <= main[-1])
-        rows.append(dict(source_id=sid, win_frac=float(dim[inwin].mean()),
+        mo = m[~inwin & ~dim]
+        base_sig = 1.4826 * float(np.median(np.abs(mo - np.median(mo)))) if len(mo) >= 10 else np.nan
+        rows.append(dict(source_id=sid, base_sig=base_sig, win_frac=float(dim[inwin].mean()), n_dim_lc=int(dim.sum()),
                          dim_visits=1 + int(np.sum(np.diff(main) > 4)),
                          dim_dates=" ".join(str(int(x)) for x in np.unique(np.round(td)))))
     d = d.merge(pd.DataFrame(rows), on="source_id", how="left")
-    d["deep_dimming"] = ((d.amp_dn >= 0.5) & (d.dim_span >= 30) & (d.sig < 0.1) & (d.win_frac >= 0.6)
-                         & (d.dim_visits >= 2))
+    d["deep_dimming"] = ((d.n_dim_lc >= 3) & (d.amp_dn >= 0.5) & (d.dim_span >= 30) & (d.sig < 0.1) & (d.win_frac >= 0.6)
+                         & (d.dim_visits >= 3) & (d.base_sig < 0.06))
     from astropy_healpix import HEALPix
     from astropy.coordinates import SkyCoord
     hp = HEALPix(nside=2**12, order="nested")
@@ -270,6 +278,38 @@ def run_dimming():
         shared.append(n)
     d["dim_cluster"] = np.array(shared) >= 1
     d["deep_dimming"] = d.deep_dimming & ~d.dim_cluster
+    # BP/RP must confirm the dip: >= 3 dim G epochs that have BP or RP fainter by >= 25% of the G drop
+    # (faint G values without BP/RP are typically truncated windows or spurious duplicate transits)
+    d["bprp_conf"] = np.nan
+    if d.deep_dimming.any():
+        import lightcurves
+        ids = [int(x) for x in d.source_id[d.deep_dimming]]
+        try:
+            lightcurves.fetch(ids, out_dir=ROOT / "data" / "lc", workers=4)
+        except Exception as ex:  # noqa: BLE001
+            log("nonlens", f"dimming BP/RP fetch failed: {ex}")
+        for sid in ids:
+            fp = ROOT / "data" / "lc" / f"{sid}.parquet"
+            if not fp.exists():
+                continue
+            g = pd.read_parquet(fp)
+            dg = g.g_mag - g.g_mag.median()
+            dbp = g.bp_mag - g.bp_mag.median()
+            drp = g.rp_mag - g.rp_mag.median()
+            dimg = dg > 0.2
+            ok = dimg & ((dbp >= 0.25 * dg) | (drp >= 0.25 * dg))
+            d.loc[d.source_id == sid, "bprp_conf"] = int(ok.sum())
+        d["deep_dimming"] = d.deep_dimming & (d.bprp_conf.fillna(0) >= 3)
+    # contamination by a bright neighbour (>= 2 mag brighter within 4"): fakes dips/brightenings
+    d["ra"], d["dec"] = lon.deg, lat.deg
+    d["nb_dmag"] = np.nan
+    if d.deep_dimming.any():
+        import triage
+        q = d[d.deep_dimming].rename(columns={"gmed": "g_med"}).assign(pos_approx=True)
+        nb = triage.bright_neighbour(q[["source_id", "ra", "dec", "g_med", "pos_approx"]])
+        if len(nb) and "nb_dmag" in nb:
+            d = d.drop(columns="nb_dmag").merge(nb[["source_id", "nb_dmag"]], on="source_id", how="left")
+            d["deep_dimming"] = d.deep_dimming & d.nb_dmag.isna()
     d = d.sort_values(["deep_dimming", "amp_dn"], ascending=False)
     d.to_csv(OUT / "dimmings.csv", index=False)
     for q in (OUT / "dim_plots").glob("*.png"):
