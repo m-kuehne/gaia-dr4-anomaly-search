@@ -109,7 +109,7 @@ def classify(f: pd.DataFrame) -> pd.DataFrame:
     f["merger_like"] = (f.amp >= 1.5) & single & (f.decl >= 100) & (f.get("dcol_late", np.nan) >= 0.3)
     # the outburst must be seen on >= 2 transits (both fields of view of one visit, or several visits):
     # lone single-transit spikes are dominated by scan artefacts
-    f["highlat_burst"] = ((ab > 20) & (f.amp >= 1) & ((f.rise + f.decl) <= 60) & (f.n_ep <= 2) & (f.main_n >= 2) & (f.win_frac >= 0.6)
+    f["highlat_burst"] = ((ab > 20) & (f.amp >= 1) & ((f.rise + f.decl) <= 60) & (f.n_ep <= 2) & (f.main_n >= 2) & (f.win_frac >= 0.9)
                            & (f.win_low == 0))  # no transit inside the burst far below the baseline (mixed scans)
     f["periodic_bumps"] = ((f.n_ep >= 3) & (f.amp >= 0.3) & (f.amp < 1) & (f.ep_cv_amp < 0.3) & (f.ep_cv_gap < 0.15)
                            & (f.ep_min_n >= 2))
