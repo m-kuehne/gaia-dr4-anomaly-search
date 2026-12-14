@@ -59,3 +59,4 @@ source_id,verdict,reason
 2598868600387290880,known-other,"non-lens highlat_burst: stochastic 1.5 mag variability; Milliquas PGC 902578, X-ray AGN at z=0.089 (DR3 PQSO only 0.31, host galaxy)"
 546658352195182464,known-other,"deep dimming: single 1.6 mag, ~100 d dip in 2018 (G and RP), flat baseline 2014-2019; known Gaia alert Gaia18bxx, VSX type YSO"
 1211746751082986880,candidate,"white dwarf (DA, 92 pc) dimmed 0.45-0.67 mag on 4 transits over >= 52 d in 2017, BP/RP too; same-scan stars show no offset; see docs/followup/1211746751082986880.md; ZTF/ATLAS check pending"
+3705559145739643264,rejected,"single-transit 1.9 mag spike (BJD 2457530) on a noisy, sparsely sampled faint star; the lens fit hangs on one point"
