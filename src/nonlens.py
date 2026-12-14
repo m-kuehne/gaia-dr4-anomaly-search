@@ -290,13 +290,15 @@ def run_dimming():
         n_short = int(sum(np.any(np.abs(nd_t - x) < 1.0) for x in td))
         mo = m[~inwin & ~dim]
         base_sig = 1.4826 * float(np.median(np.abs(mo - np.median(mo)))) if len(mo) >= 10 else np.nan
-        rows.append(dict(source_id=sid, base_sig=base_sig, n_short=n_short, win_frac=float(dim[inwin].mean()), n_dim_lc=int(dim.sum()),
+        n_after = int(np.sum(~dim & (t > main[-1] + 1)))  # recovery: normal transits after the dip
+        rows.append(dict(source_id=sid, base_sig=base_sig, n_short=n_short, n_after=n_after, win_frac=float(dim[inwin].mean()), n_dim_lc=int(dim.sum()),
                          dim_visits=1 + int(np.sum(np.diff(main) > 4)),
                          dim_dates=" ".join(str(int(x)) for x in np.unique(np.round(td)))))
     d = d.merge(pd.DataFrame(rows), on="source_id", how="left")
     d["deep_dimming"] = ((d.n_dim_lc >= 3) & (d.amp_dn >= 0.5) & (d.dim_span >= 30) & (d.sig < 0.1) & (d.win_frac >= 0.6)
                          & (d.dim_visits >= 3) & (d.base_sig < 0.06)
-                         & (d.n_short <= 0.25 * d.n_dim_lc))  # not eclipses (dim and normal in one visit)
+                         & (d.n_short <= 0.25 * d.n_dim_lc)
+                         & (d.n_after >= 2))  # back to normal afterwards (not a one-way fade, e.g. quasars)  # not eclipses (dim and normal in one visit)
     from astropy_healpix import HEALPix
     from astropy.coordinates import SkyCoord
     hp = HEALPix(nside=2**12, order="nested")
