@@ -240,6 +240,18 @@ def run():
         f.loc[q, "types"] = ""
         for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
             f.loc[q, t_] = False
+    # flare stars: single-visit bursts on red, intrinsically faint stars (M dwarfs)
+    if (f.types != "").any():
+        src = dr4_source(f.source_id[f.types != ""])
+        if len(src):
+            f = f.drop(columns=[c for c in ("bp_rp", "abs_g") if c in f]).merge(
+                src[["source_id", "bp_rp", "parallax", "phot_g_mean_mag"]].rename(columns={"parallax": "plx_dr4"}),
+                on="source_id", how="left")
+            f["abs_g"] = f.phot_g_mean_mag + 5 * np.log10(f.plx_dr4.clip(lower=1e-3) / 100)
+            fl_star = (f.types != "") & (f.bp_rp > 1.8) & (f.abs_g > 7.5) & (f.main_vis <= 1)
+            f.loc[fl_star, "types"] = ""
+            for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
+                f.loc[fl_star, t_] = False
     f.to_csv(OUT / "features.csv", index=False)
     fl = f[f.types != ""].sort_values("amp", ascending=False)
     fl.to_csv(OUT / "flagged.csv", index=False)
@@ -341,6 +353,25 @@ def cat_match(ids, catalog: str, outcols: str, cache_name: str) -> dict:
             new.append(dict(source_id=sid, mq=val))
     if new:
         pd.concat([known, pd.DataFrame(new)], ignore_index=True).to_csv(cache, index=False)
+    return have
+
+
+def dr4_source(ids) -> pd.DataFrame:
+    """Colour, parallax and position from the DR4 GaiaSource bulk product (CDN, not VizieR), cached."""
+    cache = OUT / "dr4_source.parquet"
+    have = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
+    todo = [int(x) for x in ids if int(x) not in set(have.source_id.astype("int64"))]
+    if todo:
+        try:
+            from bulk import BulkProduct
+            r = BulkProduct("GaiaSource").fetch(todo, workers=4)
+            cols = ["source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax", "parallax_error", "ruwe"]
+            new = pd.concat([d[[c for c in cols if c in d]] for d in r.values()], ignore_index=True) if r else None
+            if new is not None and len(new):
+                have = pd.concat([have, new], ignore_index=True).drop_duplicates("source_id")
+                have.to_parquet(cache)
+        except Exception as ex:  # noqa: BLE001
+            log("nonlens", f"DR4 GaiaSource fetch failed: {ex}")
     return have
 
 
