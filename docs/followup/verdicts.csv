@@ -64,3 +64,4 @@ source_id,verdict,reason
 791756712548955904,rejected,"single-transit flares on an M dwarf (BP-RP 2.23, M_G 9.8, 440 pc); flare-star test added to nonlens"
 4042317292285530624,known,"microlensing event KMT-2019-BLG-2322 (t0 HJD 2458768.36, tE 21.8 d, u0 0.040); also seen by ASAS-SN (g 16.0 -> 12.5); flagged by big_outburst because Gaia caught only the peak visit"
 4186052770844145920,rejected,"irregular variable, not lensing: 0.7 mag fadings (BJD 2458360) and two separate brightenings (2458440, 2458535); no BP/RP photometry, RUWE 1.86; not in TNS"
+4039871768073096960,doubtful,"2015-09 brightening 2.1 mag (G 18.8 -> 16.7) seen on one visit, then 18.1 (+30 d) and 18.3 (+52 d); bluer at peak (BP-RP 0.79 vs 1.28) so likely a CV/dwarf-nova outburst, not lensing; crowded bulge field (G 14.5 star 7 arcsec); not in OGLE/KMT lens lists; OGLE dwarf-nova atlas and VSX not checked (VizieR down)"
