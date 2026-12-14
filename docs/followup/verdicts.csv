@@ -37,3 +37,5 @@ source_id,verdict,reason
 1299120718190866176,rejected,"isolated faint outliers on 3 dates, not BP/RP confirmed"
 3107258515041536,rejected,"non-lens highlat_burst: two 3 mag spikes from a G 10.8 star 0.98 arcsec away; source has no DR3 photometry (spurious)"
 23513026097008000,rejected,"non-lens highlat_burst: isolated 2-4 mag single-visit spikes, source not in Gaia DR3; same pattern as 3107258515041536 (bright-star contamination); neighbour check pending (VizieR down)"
+4674297403130482048,doubtful,"non-lens highlat_burst: isolated 1 mag spikes on single visits (BJD 2458100, 2458385) on a noisy baseline; scan artefacts or stellar flares, nothing to follow"
+4673291384351392640,rejected,"non-lens highlat_burst: single-transit spike (rule now requires >= 2 bright transits)"

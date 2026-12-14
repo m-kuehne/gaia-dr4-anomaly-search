@@ -84,6 +84,7 @@ def features(g: pd.DataFrame, full: bool) -> dict:
                plateau=(p70.max() - p70.min()) if len(p70) else 0.0,
                ongoing=bool(np.all(dm[-3:] > 0.5 * amp)), pre=t1 - t[0], t_peak=tpk + OFF,
                ep_min_n=min(len(e) for e in ep_t),
+               main_vis=1 + int(np.sum(np.diff(ep_t[k]) > 2)), main_n=len(ep_t[k]),
                ep_cv_amp=np.std(ep_amp) / np.mean(ep_amp) if len(eps) >= 3 else np.nan,
                ep_cv_gap=(np.std(np.diff([e.mean() for e in ep_t])) / np.mean(np.diff([e.mean() for e in ep_t])))
                if len(eps) >= 3 else np.nan, full=full)
@@ -105,7 +106,9 @@ def classify(f: pd.DataFrame) -> pd.DataFrame:
     single = f.n_ep == 1
     f["fuor_like"] = (f.amp >= 1) & single & (f.rise >= 60) & ((f.plateau >= 300) | f.ongoing) & (f.pre >= 200) & (ab < 20)
     f["merger_like"] = (f.amp >= 1.5) & single & (f.decl >= 100) & (f.get("dcol_late", np.nan) >= 0.3)
-    f["highlat_burst"] = (ab > 20) & (f.amp >= 1) & ((f.rise + f.decl) <= 60) & (f.n_ep <= 2)
+    # the outburst must be seen on >= 2 transits (both fields of view of one visit, or several visits):
+    # lone single-transit spikes are dominated by scan artefacts
+    f["highlat_burst"] = (ab > 20) & (f.amp >= 1) & ((f.rise + f.decl) <= 60) & (f.n_ep <= 2) & (f.main_n >= 2)
     f["periodic_bumps"] = ((f.n_ep >= 3) & (f.amp >= 0.3) & (f.amp < 1) & (f.ep_cv_amp < 0.3) & (f.ep_cv_gap < 0.15)
                            & (f.ep_min_n >= 2))
     f["big_outburst"] = (f.amp >= 2) & single & (ab < 10)
