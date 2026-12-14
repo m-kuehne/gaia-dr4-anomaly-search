@@ -50,3 +50,4 @@ source_id,verdict,reason
 1053563934499752832,rejected,"non-lens periodic_bumps: irregular single-visit brightenings and dips (flare-like / noisy); rule now needs each bump over >= 2 visits"
 1058438172625622272,rejected,"non-lens periodic_bumps: irregular single-visit 0.3-0.8 mag spikes (flare star or scan artefacts)"
 615317836826509440,known-other,"deep dimming: smooth 0.5 mag fade 2018-19 in G/BP/RP, ongoing; Gaia DR3 quasar (PQSO 1.0, zero parallax/proper motion)"
+794032697323995776,known-other,"deep dimming: slow 0.5 mag variation in G/BP/RP; Gaia DR3 quasar (PQSO 1.0)"

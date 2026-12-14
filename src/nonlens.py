@@ -230,6 +230,13 @@ def run():
                     f.loc[bad, t_] = False
         except Exception as ex:  # noqa: BLE001
             log("nonlens", f"bright-neighbour check failed: {ex}")
+    if (f.types != "").any():
+        pq = dr3_pqso(f.source_id[f.types != ""])
+        f["pqso"] = f.source_id.map(lambda x: pq.get(int(x), np.nan))
+        q = f.pqso > 0.5
+        f.loc[q, "types"] = ""
+        for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
+            f.loc[q, t_] = False
     f.to_csv(OUT / "features.csv", index=False)
     fl = f[f.types != ""].sort_values("amp", ascending=False)
     fl.to_csv(OUT / "flagged.csv", index=False)
@@ -242,6 +249,35 @@ def run():
     log("nonlens", f"{len(f)} non-lens brightenings analysed ({int((f.origin == 'candidate').sum())} from candidates, "
                    f"{int((f.origin == 'pool').sum())} from pool); flagged {len(fl)}: {counts}")
     return f
+
+
+def dr3_pqso(ids) -> dict:
+    """Gaia DR3 DSC quasar probability per source (CfA / CDS VizieR), cached; failed lookups not cached."""
+    import requests
+    cache = OUT / "dr3_pqso.csv"
+    known = pd.read_csv(cache) if cache.exists() else pd.DataFrame(columns=["source_id", "pqso"])
+    have = dict(zip(known.source_id.astype("int64"), known.pqso))
+    new = []
+    for sid in ids:
+        sid = int(sid)
+        if sid in have:
+            continue
+        for host in ("vizier.cfa.harvard.edu", "vizier.cds.unistra.fr"):
+            try:
+                tx = requests.get(f"https://{host}/viz-bin/asu-tsv?-source=I/355/gaiadr3&Source={sid}&-out=Source,PQSO",
+                                  timeout=60).text
+            except requests.RequestException:
+                continue
+            if "QUERY_STATUS=ERROR" in tx or "<html" in tx[:500].lower() or "\nSource\t" not in tx:
+                continue
+            rows = [ln.split("\t") for ln in tx.splitlines() if ln.strip() and ln.strip()[0].isdigit()]
+            v = float(rows[0][1]) if rows and rows[0][1].strip() else -1.0  # -1: in DR3 without DSC / not in DR3
+            have[sid] = v
+            new.append(dict(source_id=sid, pqso=v))
+            break
+    if new:
+        pd.concat([known, pd.DataFrame(new)], ignore_index=True).to_csv(cache, index=False)
+    return have
 
 
 def run_dimming():
@@ -337,6 +373,12 @@ def run_dimming():
             ok = dimg & ((dbp >= 0.25 * dg) | (drp >= 0.25 * dg))
             d.loc[d.source_id == sid, "bprp_conf"] = int(ok.sum())
         d["deep_dimming"] = d.deep_dimming & (d.bprp_conf.fillna(0) >= 3)
+    # quasars: slow stochastic variability, common at high latitude
+    d["pqso"] = np.nan
+    if d.deep_dimming.any():
+        pq = dr3_pqso(d.source_id[d.deep_dimming])
+        d["pqso"] = d.source_id.map(lambda x: pq.get(int(x), np.nan))
+        d["deep_dimming"] = d.deep_dimming & ~(d.pqso > 0.5)
     # contamination by a bright neighbour (>= 2 mag brighter within 4"): fakes dips/brightenings
     d["ra"], d["dec"] = lon.deg, lat.deg
     d["nb_dmag"] = np.nan
