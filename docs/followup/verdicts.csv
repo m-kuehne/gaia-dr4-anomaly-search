@@ -54,3 +54,4 @@ source_id,verdict,reason
 4309688111732019456,rejected,"0.9 mag brightenings 2019 alternate with normal transits (bright, normal, bright): G 14.1 star 1.05 arcsec away merges at some scan angles; source is 2-parameter in DR3, no BP/RP in DR4"
 1219956598248636800,known-other,"deep dimming over ~250 d: Gaia DR3 quasar (PQSO 1.0, no significant proper motion/parallax)"
 511253944640439168,rejected,"non-lens big_outburst: two single-transit 2.3 mag spikes 66 d apart with normal transits between (scan artefact)"
+4090666220147659392,candidate,"promising: smooth 1.8 mag lens-like event peaking 2015-04 (BJD 2457104), tE ~150-210 d, u0 ~0.06-0.1, confirmed in BP/RP; G 19.1, BP-RP 2.0, l 10.05 b -2.89 (RA 274.684474, Dec -21.627170); outside OGLE-IV footprint (no OGLE 2014-16 event nearby), not in Gaia DR4 ML catalogue; parallax Delta chi2 10.5 but baseline chi2/n ~10 so not significant; still to check: Gaia Alerts 2015, MOA/KMT 2015 (sites down 2026-12-14)"
