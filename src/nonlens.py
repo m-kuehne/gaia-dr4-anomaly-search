@@ -234,6 +234,9 @@ def run():
         pq = dr3_pqso(f.source_id[f.types != ""])
         f["pqso"] = f.source_id.map(lambda x: pq.get(int(x), np.nan))
         q = ~(f.pqso <= 0.5)  # quasar, or lookup failed (retried next pass)
+        mq = milliquas(f.source_id[(f.types != "") & ~q])
+        f["milliquas"] = f.source_id.map(lambda x: mq.get(int(x), np.nan))
+        q |= ~(f.milliquas == 0) & (f.types != "")  # known AGN, or lookup failed
         f.loc[q, "types"] = ""
         for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
             f.loc[q, t_] = False
@@ -285,6 +288,48 @@ def dr3_pqso(ids) -> dict:
             have[sid] = v
             new.append(dict(source_id=sid, pqso=v))
             break
+    if new:
+        pd.concat([known, pd.DataFrame(new)], ignore_index=True).to_csv(cache, index=False)
+    return have
+
+
+def milliquas(ids) -> dict:
+    """Known AGN/quasar within 3" in Milliquas (VII/290, via VizieR) at the exact DR3 position.
+    1 match, 0 none; failed lookups not cached."""
+    import requests
+    cache = OUT / "milliquas.csv"
+    known = pd.read_csv(cache) if cache.exists() else pd.DataFrame(columns=["source_id", "mq"])
+    have = dict(zip(known.source_id.astype("int64"), known.mq))
+    new = []
+    for sid in ids:
+        sid = int(sid)
+        if sid in have:
+            continue
+        val = None
+        for host in ("vizier.cfa.harvard.edu", "vizier.cds.unistra.fr"):
+            try:
+                tx = requests.get(f"https://{host}/viz-bin/asu-tsv?-source=I/355/gaiadr3&Source={sid}"
+                                  "&-out=Source,RA_ICRS,DE_ICRS", timeout=60).text
+                if "QUERY_STATUS=ERROR" in tx or "<html" in tx[:500].lower() or "\nSource\t" not in tx:
+                    continue
+                rows = [ln.split("\t") for ln in tx.splitlines() if ln.strip() and ln.strip()[0].isdigit()]
+                if not rows:
+                    val = 0
+                    break
+                ra, de = float(rows[0][1]), float(rows[0][2])
+                tx = requests.get(f"https://{host}/viz-bin/asu-tsv?-source=VII/290&-c={ra}{de:+}&-c.rs=3"
+                                  "&-out=Name,Type,z", timeout=60).text
+                if "QUERY_STATUS=ERROR" in tx or "<html" in tx[:500].lower() or "#RESOURCE" not in tx:
+                    continue
+                lines = tx.splitlines()
+                dash = [i for i, ln in enumerate(lines) if ln.startswith("---")]
+                val = int(bool(dash) and any(ln.strip() for ln in lines[dash[0] + 1:] if not ln.startswith("#")))
+                break
+            except requests.RequestException:
+                continue
+        if val is not None:
+            have[sid] = val
+            new.append(dict(source_id=sid, mq=val))
     if new:
         pd.concat([known, pd.DataFrame(new)], ignore_index=True).to_csv(cache, index=False)
     return have
@@ -389,6 +434,8 @@ def run_dimming():
         pq = dr3_pqso(d.source_id[d.deep_dimming])
         d["pqso"] = d.source_id.map(lambda x: pq.get(int(x), np.nan))
         d["deep_dimming"] = d.deep_dimming & (d.pqso <= 0.5)  # NaN (lookup failed): wait for the next pass
+        mq = milliquas(d.source_id[d.deep_dimming])
+        d["deep_dimming"] = d.deep_dimming & (d.source_id.map(lambda x: mq.get(int(x), np.nan)) == 0)
     # contamination by a bright neighbour (>= 2 mag brighter within 4"): fakes dips/brightenings
     d["ra"], d["dec"] = lon.deg, lat.deg
     d["nb_dmag"] = np.nan
