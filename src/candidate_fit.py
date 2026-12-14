@@ -57,7 +57,7 @@ def load(sid, aid, ra, dec, t0par):
     if aid == 0:  # Gaia only (too faint for ASAS-SN)
         return [(nm, t, m, e, sun_offset(t, ra, dec, t0par)) for nm, t, m, e in data]
     a = pd.read_csv(OUT / f"asassn_{aid}.csv", comment="#")
-    a = a[(a.detected == 1) & ((a.quality & 0x0613) == 0) & (a.mag_err < 0.1)]
+    a = a[(a.detected == 1) & ((a.quality & 0x0613) == 0) & (a.mag_err < float(__import__("os").environ.get("ASN_MAXERR", "0.1")))]
     for band in ("V", "g"):
         b = a[a.band == band].sort_values("bjd")
         if len(b) > 30:

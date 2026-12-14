@@ -73,7 +73,7 @@ def _bins(t, m, width=15.0):
 
 
 def measure(a: pd.DataFrame, t0: float, tE: float, dm_event: float) -> dict:
-    a = a[(a.detected == 1) & ((a.quality & 0x0613) == 0) & (a.mag_err < 0.1)]
+    a = a[(a.detected == 1) & ((a.quality & 0x0613) == 0) & (a.mag_err < 0.25)]
     best = dict(as_n=len(a), as_event=np.nan, as_repeat=np.nan, as_noise=np.nan, as_repeat_t=np.nan, as_band="")
     for band in ("g", "V"):
         b = a[a.band == band]
