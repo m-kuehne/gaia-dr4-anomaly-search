@@ -244,3 +244,7 @@ The first 5,686 files were searched before items 2–4 existed:
 - **No bright neighbour:** no star ≥ 2 mag brighter within 4″. One case had a G 15.0 star 0.85″ away.
 
 Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.
+
+### KMTNet event lists (2026-12-14)
+- Triage now also matches the KMTNet 2016–2025 event lists (24,747 events, `listpage.dat` per year; data/ext/kmt). This caught 4042317292285530624 = KMT-2019-BLG-2322, which the alert-only page (1,368 of 3,303 events in 2019) had missed.
+- The new events stay new: 4143806609213044608 (2018) has no KMT or OGLE event within 2.7°, 4090666220147659392 (2015) none within 48′ (KMT lists start in 2016), 170329679884731008 is far outside the bulge.
