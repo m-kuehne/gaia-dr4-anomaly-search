@@ -114,7 +114,7 @@ def classify(f: pd.DataFrame) -> pd.DataFrame:
                            & (f.win_low == 0))  # no transit inside the burst far below the baseline (mixed scans)
     f["periodic_bumps"] = ((f.n_ep >= 3) & (f.amp >= 0.3) & (f.amp < 1) & (f.ep_cv_amp < 0.3) & (f.ep_cv_gap < 0.15)
                            & (f.ep_min_n >= 2) & (f.ep_min_vis >= 2))  # each bump over >= 2 visits (not flares)
-    f["big_outburst"] = (f.amp >= 2) & single & (ab < 10)
+    f["big_outburst"] = (f.amp >= 2) & single & (ab < 10) & (f.main_n >= 2) & (f.win_frac >= 0.9) & (f.win_low == 0)
     types = ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]
     f["types"] = f[types].apply(lambda r: ",".join(t for t in types if r[t]), axis=1)
     return f
@@ -233,7 +233,7 @@ def run():
     if (f.types != "").any():
         pq = dr3_pqso(f.source_id[f.types != ""])
         f["pqso"] = f.source_id.map(lambda x: pq.get(int(x), np.nan))
-        q = f.pqso > 0.5
+        q = ~(f.pqso <= 0.5)  # quasar, or lookup failed (retried next pass)
         f.loc[q, "types"] = ""
         for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
             f.loc[q, t_] = False
@@ -252,9 +252,12 @@ def run():
 
 
 def dr3_pqso(ids) -> dict:
-    """Gaia DR3 DSC quasar probability per source (CfA / CDS VizieR), cached; failed lookups not cached."""
+    """Quasar score per source from Gaia DR3 (CfA / CDS VizieR), cached; failed lookups not cached.
+    Returns PQSO (DSC quasar probability) if the source is also astrometrically extragalactic
+    (proper motion and parallax both < 4 sigma), else 0. -1: no DSC result / not found.
+    (PQSO alone is not enough: blue Galactic objects such as dwarf novae get high PQSO.)"""
     import requests
-    cache = OUT / "dr3_pqso.csv"
+    cache = OUT / "dr3_quasar.csv"
     known = pd.read_csv(cache) if cache.exists() else pd.DataFrame(columns=["source_id", "pqso"])
     have = dict(zip(known.source_id.astype("int64"), known.pqso))
     new = []
@@ -264,14 +267,21 @@ def dr3_pqso(ids) -> dict:
             continue
         for host in ("vizier.cfa.harvard.edu", "vizier.cds.unistra.fr"):
             try:
-                tx = requests.get(f"https://{host}/viz-bin/asu-tsv?-source=I/355/gaiadr3&Source={sid}&-out=Source,PQSO",
-                                  timeout=60).text
+                tx = requests.get(f"https://{host}/viz-bin/asu-tsv?-source=I/355/gaiadr3&Source={sid}"
+                                  "&-out=Source,PQSO,Plx,e_Plx,pmRA,e_pmRA,pmDE,e_pmDE", timeout=60).text
             except requests.RequestException:
                 continue
             if "QUERY_STATUS=ERROR" in tx or "<html" in tx[:500].lower() or "\nSource\t" not in tx:
                 continue
             rows = [ln.split("\t") for ln in tx.splitlines() if ln.strip() and ln.strip()[0].isdigit()]
-            v = float(rows[0][1]) if rows and rows[0][1].strip() else -1.0  # -1: in DR3 without DSC / not in DR3
+            v = -1.0
+            if rows:
+                x = [float(a) if a.strip() else np.nan for a in rows[0][1:8]]
+                pq, plx, eplx, pmra, epmra, pmde, epmde = x
+                if np.isfinite(pq):
+                    pm_snr = np.hypot(pmra / epmra, pmde / epmde) if np.isfinite(pmra) else 0.0
+                    plx_snr = plx / eplx if np.isfinite(plx) else 0.0
+                    v = pq if (pm_snr < 4 and plx_snr < 4) else 0.0
             have[sid] = v
             new.append(dict(source_id=sid, pqso=v))
             break
@@ -378,7 +388,7 @@ def run_dimming():
     if d.deep_dimming.any():
         pq = dr3_pqso(d.source_id[d.deep_dimming])
         d["pqso"] = d.source_id.map(lambda x: pq.get(int(x), np.nan))
-        d["deep_dimming"] = d.deep_dimming & ~(d.pqso > 0.5)
+        d["deep_dimming"] = d.deep_dimming & (d.pqso <= 0.5)  # NaN (lookup failed): wait for the next pass
     # contamination by a bright neighbour (>= 2 mag brighter within 4"): fakes dips/brightenings
     d["ra"], d["dec"] = lon.deg, lat.deg
     d["nb_dmag"] = np.nan

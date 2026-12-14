@@ -52,3 +52,5 @@ source_id,verdict,reason
 615317836826509440,known-other,"deep dimming: smooth 0.5 mag fade 2018-19 in G/BP/RP, ongoing; Gaia DR3 quasar (PQSO 1.0, zero parallax/proper motion)"
 794032697323995776,known-other,"deep dimming: slow 0.5 mag variation in G/BP/RP; Gaia DR3 quasar (PQSO 1.0)"
 4309688111732019456,rejected,"0.9 mag brightenings 2019 alternate with normal transits (bright, normal, bright): G 14.1 star 1.05 arcsec away merges at some scan angles; source is 2-parameter in DR3, no BP/RP in DR4"
+1219956598248636800,known-other,"deep dimming over ~250 d: Gaia DR3 quasar (PQSO 1.0, no significant proper motion/parallax)"
+511253944640439168,rejected,"non-lens big_outburst: two single-transit 2.3 mag spikes 66 d apart with normal transits between (scan artefact)"
