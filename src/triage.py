@@ -54,7 +54,9 @@ def load_candidates() -> pd.DataFrame:
 
 def gaia_info(sids) -> pd.DataFrame:
     cache = TRI / "gaia_info.parquet"
-    old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
+    cols = ["source_id", "in_dr3", "dr3_has_phot", "nb_dmag", "nb_sep", "cone_gmin"]
+    old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame({k: pd.Series(dtype="float64") for k in cols})
+    old["source_id"] = old["source_id"].astype("int64")
     new = [int(s) for s in sids if s not in set(old.source_id)]
     down = TRI / "tap_down.txt"  # after a failure, skip the archive for 20 min (e.g. maintenance)
     if down.exists() and time.time() - down.stat().st_mtime < 1200:
@@ -184,12 +186,14 @@ def bright_neighbour(c: pd.DataFrame, max_new: int = 40) -> pd.DataFrame:
     import io
     import requests
     cache = TRI / "neighbours.parquet"
-    old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
+    cols = ["source_id", "in_dr3", "dr3_has_phot", "nb_dmag", "nb_sep", "cone_gmin"]
+    old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame({k: pd.Series(dtype="float64") for k in cols})
+    old["source_id"] = old["source_id"].astype("int64")
     todo = [r for r in c.itertuples(index=False) if r.source_id not in set(old.source_id)][:max_new]
     rows = []
     for r in todo:
         url = ("https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I/355/gaiadr3"
-               f"&-c={r.ra}+{r.dec:+}&-c.rs={60 if r.pos_approx else 5}&-out=Source,Gmag,_r&-sort=_r")
+               f"&-c={r.ra}+{r.dec:+}&-c.rs={60 if r.pos_approx else 5}&-out=Source,Gmag,_r,RA_ICRS,DE_ICRS&-sort=_r")
         txt = None
         for host in ("vizier.cfa.harvard.edu", "vizier.cds.unistra.fr"):
             try:
@@ -205,13 +209,19 @@ def bright_neighbour(c: pd.DataFrame, max_new: int = 40) -> pd.DataFrame:
             log("triage", "bright-neighbour: VizieR unavailable (CfA and CDS), will retry next pass")
             break
         lines = [ln.strip() for ln in txt.splitlines() if ln.strip() and not ln.startswith("#") and ln.strip()[0].isdigit()]
-        t = pd.read_csv(io.StringIO("\n".join(lines)), sep="\t", names=["src", "gmag", "r"])
-        t["gmag"] = pd.to_numeric(t.gmag, errors="coerce")
+        t = pd.read_csv(io.StringIO("\n".join(lines)), sep="\t", names=["src", "gmag", "r", "ra", "de"])
+        for k in ("gmag", "r", "ra", "de"):
+            t[k] = pd.to_numeric(t[k], errors="coerce")
         me = t[t.src == r.source_id]
-        r0 = float(me.r.iloc[0]) if len(me) else 0.0  # offset of the approximate position
         t = t[t.src != r.source_id]
-        sep = (t.r - r0).abs() if len(me) else t.r
-        nb = t[(sep < 4) & (t.gmag < r.g_med - 2)]
+        if len(me):  # true separations from the candidate's exact DR3 position
+            ra0, de0 = float(me.ra.iloc[0]), float(me.de.iloc[0])
+            sep = 3600 * np.hypot((t.ra - ra0) * np.cos(np.radians(de0)), t.de - de0)
+        else:
+            sep = t.r
+        # >= 2 mag brighter within 4", or a comparable star (up to 0.5 mag fainter) within 2" (close pair:
+        # scan-dependent merging adds up to ~0.75 mag)
+        nb = t[((sep < 4) & (t.gmag < r.g_med - 2)) | ((sep < 2) & (t.gmag < r.g_med + 0.5))]
         if r.pos_approx and not len(me):  # cannot locate the candidate: do not guess
             nb = t.iloc[:0]
         rows.append(dict(source_id=r.source_id, in_dr3=bool(len(me)),
@@ -229,7 +239,9 @@ def bright_neighbour(c: pd.DataFrame, max_new: int = 40) -> pd.DataFrame:
 def colour_test(c: pd.DataFrame, max_new: int = 15) -> pd.DataFrame:
     """Fit BP and RP with the G-band magnification curve (free Fs, Fb per band)."""
     cache = TRI / "colour.parquet"
-    old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
+    cols = ["source_id", "in_dr3", "dr3_has_phot", "nb_dmag", "nb_sep", "cone_gmin"]
+    old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame({k: pd.Series(dtype="float64") for k in cols})
+    old["source_id"] = old["source_id"].astype("int64")
     todo = [s for s in c.source_id if s not in set(old.source_id)][:max_new]
     rows = []
     if todo:
