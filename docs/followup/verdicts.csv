@@ -62,3 +62,4 @@ source_id,verdict,reason
 3705559145739643264,rejected,"single-transit 1.9 mag spike (BJD 2457530) on a noisy, sparsely sampled faint star; the lens fit hangs on one point"
 5332895969048479744,known-other,"slow 2 mag rise 2019-2020, still rising at the end of Gaia data; known Gaia alert Gaia19dbf (AT 2019lms, 2019-07), later MASTER OT J115447.89-642930.4 (AT 2025bem, 13.9 mag in 2025); RUWE 2.8"
 791756712548955904,rejected,"single-transit flares on an M dwarf (BP-RP 2.23, M_G 9.8, 440 pc); flare-star test added to nonlens"
+4042317292285530624,known,"microlensing event KMT-2019-BLG-2322 (t0 HJD 2458768.36, tE 21.8 d, u0 0.040); also seen by ASAS-SN (g 16.0 -> 12.5); flagged by big_outburst because Gaia caught only the peak visit"
