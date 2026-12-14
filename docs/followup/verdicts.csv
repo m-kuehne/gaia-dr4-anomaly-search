@@ -35,3 +35,4 @@ source_id,verdict,reason
 6287528724855592704,rejected,"noisy faint variable, not a flat-baseline dip"
 2044426496151745536,rejected,"scattered single faint outliers, not a contiguous dip"
 1299120718190866176,rejected,"isolated faint outliers on 3 dates, not BP/RP confirmed"
+3107258515041536,rejected,"non-lens highlat_burst: two 3 mag spikes from a G 10.8 star 0.98 arcsec away; source has no DR3 photometry (spurious)"

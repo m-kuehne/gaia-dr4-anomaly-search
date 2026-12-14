@@ -199,6 +199,26 @@ def run():
     f.loc[f.date_cluster, "types"] = ""
     for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
         f.loc[f.date_cluster, t_] = False
+    # bright neighbour (>= 2 mag brighter within 4"): its light fakes outbursts at some scan angles
+    f["nb_dmag"] = np.nan
+    if (f.types != "").any():
+        try:
+            import triage
+            from astropy_healpix import HEALPix
+            hp = HEALPix(nside=2**12, order="nested")
+            q = f[f.types != ""].copy()
+            lon, lat = hp.healpix_to_lonlat(q.source_id.values.astype(np.int64) >> 35)
+            q["ra"], q["dec"], q["pos_approx"] = lon.deg, lat.deg, True
+            q["g_med"] = q["base"] if "base" in q else np.nan
+            nb = triage.bright_neighbour(q[["source_id", "ra", "dec", "g_med", "pos_approx"]])
+            if len(nb) and "nb_dmag" in nb:
+                f = f.drop(columns="nb_dmag").merge(nb[["source_id", "nb_dmag"]], on="source_id", how="left")
+                bad = f.nb_dmag.notna()
+                f.loc[bad, "types"] = ""
+                for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
+                    f.loc[bad, t_] = False
+        except Exception as ex:  # noqa: BLE001
+            log("nonlens", f"bright-neighbour check failed: {ex}")
     f.to_csv(OUT / "features.csv", index=False)
     fl = f[f.types != ""].sort_values("amp", ascending=False)
     fl.to_csv(OUT / "flagged.csv", index=False)

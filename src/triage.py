@@ -194,7 +194,7 @@ def bright_neighbour(c: pd.DataFrame, max_new: int = 40) -> pd.DataFrame:
             txt = requests.get(url, timeout=60).text
         except requests.RequestException:
             break
-        lines = [ln for ln in txt.splitlines() if ln and not ln.startswith("#") and ln[0].isdigit()]
+        lines = [ln.strip() for ln in txt.splitlines() if ln.strip() and not ln.startswith("#") and ln.strip()[0].isdigit()]
         t = pd.read_csv(io.StringIO("\n".join(lines)), sep="\t", names=["src", "gmag", "r"])
         t["gmag"] = pd.to_numeric(t.gmag, errors="coerce")
         me = t[t.src == r.source_id]
