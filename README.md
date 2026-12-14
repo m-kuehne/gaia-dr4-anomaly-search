@@ -102,7 +102,7 @@ observed in the same scans are unaffected ([`src/same_scan.py`](src/same_scan.py
 | Gaia DR4 source_id | Object | Dimming | Notes |
 |---|---|---|---|
 | 1211746751082986880 | WDJ151325.92+184027.05: cool DA white dwarf at 92 pc | 0.45–0.67 mag, ≥ 52 d, early 2017 | [notes](docs/followup/1211746751082986880.md). As far as we can tell, a dimming of weeks on a white dwarf has not been reported. Candidate occultation by debris or a dusty structure. ZTF check pending. |
-| 443453449168206464 | distant reddened star (Teff ≈ 5200 K, A_G ≈ 1.8), l 144.7°, b −3.0° | 0.8 mag, 55–320 d, 2017 | [light curve](docs/followup/443453449168206464_lc.png). Possibly an eclipse by a disk or a young star with dust (known classes). |
+| 443453449168206464 | distant reddened star (Teff ≈ 5200 K, A_G ≈ 1.8), l 144.7°, b −3.0° | 0.8 mag 2017 (Gaia), **2.0 mag 2020 (ZTF)**, 0.15 mag 2023 | [write-up](docs/followup/443453449168206464.md), [Gaia + ZTF light curve](docs/followup/443453449168206464_gaia_ztf.png). Repeating deep dimmer, dips about 3 years apart; ZTF neighbours flat; no infrared excess; not in VSX/TNS. Likely a dusty companion or disk passing in front of the star. |
 
 ![white dwarf dimming](docs/followup/1211746751082986880_lc.png)
 

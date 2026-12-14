@@ -1,21 +1,21 @@
 source_id,verdict,reason
 170329679884731008,confirmed,"2017 event: Gaia+ASAS-SN parallax fit, astrometric thetaE 0.65 mas (6.6 sigma), M 0.14 Msun; see README"
 5313602357441637888,rejected,"ASAS-SN confirms 2017-18 brightening but plateau with ~0.05 mag flicker; PSPL needs fs>1, Gaia in-event chi2/n 12; astrometry noisy (chi2/dof 11), lens template not significant vs noisy neighbours; likely Be-type outburst"
-465934854183202560,rejected,"ASAS-SN confirms 2018-19 brightening but slow rise / abrupt drop not fitted by PSPL+parallax; no astrometric shift (thetaE 0.02+-0.03 mas) where the fit implies >~1 mas for any stellar lens; likely intrinsic"
-5941145526631953280,rejected,"Gaia sees only a fading tail; ASAS-SN g varies by 0.25 mag over years (irregular variable)"
+465934854183202560,rejected,ASAS-SN confirms 2018-19 brightening but slow rise / abrupt drop not fitted by PSPL+parallax; no astrometric shift (thetaE 0.02+-0.03 mas) where the fit implies >~1 mas for any stellar lens; likely intrinsic
+5941145526631953280,rejected,Gaia sees only a fading tail; ASAS-SN g varies by 0.25 mag over years (irregular variable)
 4097551529423348864,rejected,"2016 brightening confirmed by ASAS-SN V, but a similar brightening repeats in 2021 (ASAS-SN g)"
-3470435627886095232,rejected,"G brightened 1.2 mag but BP/RP in the same transits unchanged (G-window artefact); isolated 0.65 mag point 100 d earlier"
+3470435627886095232,rejected,G brightened 1.2 mag but BP/RP in the same transits unchanged (G-window artefact); isolated 0.65 mag point 100 d earlier
 1960519843253712384,rejected,"scattered +-1-2 mag single-epoch outliers, not a coherent event"
 4060646975700735872,rejected,"scattered single-epoch outliers, BP/RP inconsistent"
 4056441996599780480,rejected,"BP/RP scatter by several mag (crowded/faint), no coherent event"
 5313169665247569920,doubtful,"smooth 0.5 mag hump 2016 over 9 visits, but fast rise / ~500 d slow decline; PSPL+parallax chi2/n 5.5 (in-event 8.7) at G 19; VSX: Gaia DR3 'L' variable"
-4266074196354959872,doubtful,"peak from one visit (3 pts) + isolated 0.85 mag point 90 d earlier not fitted"
-4067133991315977728,doubtful,"peak covered by one visit only"
+4266074196354959872,doubtful,peak from one visit (3 pts) + isolated 0.85 mag point 90 d earlier not fitted
+4067133991315977728,doubtful,peak covered by one visit only
 4057371698068172928,rejected,"peak is a single epoch; surrounding epochs scattered, model misses 0.4 mag points"
 4658165123809676288,rejected,"LMC direction; peak is one 0.95 mag epoch, fit extrapolates to 5 mag; other epochs scatter"
 4096430306842425600,doubtful,"bulge; 0.35 mag rise seen in 2 visits, peak unsampled; plausible ordinary bulge event, BP/RP too noisy to test"
 4066678587329650304,doubtful,"bulge; 0.2 mag in 2 visits on either side of an unsampled peak; plausible ordinary bulge event, low information"
-5862829478064635648,rejected,"Gaia sees only a 2-yr decline from the start of the data; VSX GDS variable; ASAS-SN g brightens 0.2 mag in 2024-25"
+5862829478064635648,rejected,Gaia sees only a 2-yr decline from the start of the data; VSX GDS variable; ASAS-SN g brightens 0.2 mag in 2024-25
 4143806609213044608,new-event,"2018-08 PSPL event (tE 24 d, u0 0.25, peak G 14.2) confirmed by ASAS-SN V/g; not in Gaia DR4 ML cat., OGLE/KMTNet (outside footprints), TNS; parallax and thetaE unconstrained"
 5330385371638065280,doubtful,"G 18.7 plane; peak is a single epoch (-1.7 mag), two shoulder visits plausible, but star shows 0.2-0.3 mag single-epoch outliers elsewhere; BP/RP sparse"
 4068726148646996608,doubtful,"bulge G 18.9; 0.25 mag in 3 visits around an unsampled peak, fs>1; BP/RP too noisy; at best an ordinary bulge event"
@@ -24,36 +24,36 @@ source_id,verdict,reason
 2714581066656321408,known-other,"non-lens flag highlat_burst: 2.1 mag outburst 2018-11 is SN 2018hom (SN Ic-BL, z=0.036; ATLAS18xyr, also Gaia alert) in the host galaxy; ASAS-SN V detection at the same time"
 4807754470945588096,known-other,"non-lens flag highlat_burst: ASASSN-17el, WZ Sge-type dwarf nova superoutburst (rule validation)"
 4319999056903379328,known-other,"non-lens flag big_outburst: PGIR20dwf, EXor young-star outburst (rule validation)"
-5978872961718514304,doubtful,"non-lens flag big_outburst: single-visit G spike with very noisy BP; Gaia DR3 'L' variable"
+5978872961718514304,doubtful,non-lens flag big_outburst: single-visit G spike with very noisy BP; Gaia DR3 'L' variable
 5614846347055336576,rejected,"non-lens flag periodic_bumps: single-day 0.5 mag spikes on BJD 2457090/7283/7378/7558 coincide with deviant dates of neighbouring stars (l~241, b~-1): scan systematics"
 1409868477141986048,rejected,"deep dimming 2018 (0.7 mag, ~140 d): G 15.0 star 0.85 arcsec away contaminates scans; ASAS-SN blend flat; no BP/RP"
-4787243704301393792,rejected,"deep dimming (G 9.6): ASAS-SN V/g flat during the Gaia dips (median dev 0.01-0.04 mag)"
+4787243704301393792,rejected,deep dimming (G 9.6): ASAS-SN V/g flat during the Gaia dips (median dev 0.01-0.04 mag)
 5298188819319014912,rejected,"3 mag 'dips' are spurious duplicate transits (same instant as a normal point, no BP/RP)"
-5298037189792608384,rejected,"dim G epochs all lack BP/RP; BP brighter than G (blend); not confirmed"
+5298037189792608384,rejected,dim G epochs all lack BP/RP; BP brighter than G (blend); not confirmed
 1300495172149012480,known-other,"slow 1 mag variable: Gaia DR3 quasar candidate (PQSO 1.0, z 0.53), AGN variability"
 5615459840186975744,rejected,"dimming in l~240 b~0 region with shared-date systematics; sparse, no BP/RP confirmation"
 6287528724855592704,rejected,"noisy faint variable, not a flat-baseline dip"
 2044426496151745536,rejected,"scattered single faint outliers, not a contiguous dip"
 1299120718190866176,rejected,"isolated faint outliers on 3 dates, not BP/RP confirmed"
-3107258515041536,rejected,"non-lens highlat_burst: two 3 mag spikes from a G 10.8 star 0.98 arcsec away; source has no DR3 photometry (spurious)"
+3107258515041536,rejected,non-lens highlat_burst: two 3 mag spikes from a G 10.8 star 0.98 arcsec away; source has no DR3 photometry (spurious)
 23513026097008000,rejected,"non-lens highlat_burst: isolated 2-4 mag single-visit spikes, source not in Gaia DR3; same pattern as 3107258515041536 (bright-star contamination); neighbour check pending (VizieR down)"
 4674297403130482048,doubtful,"non-lens highlat_burst: isolated 1 mag spikes on single visits (BJD 2458100, 2458385) on a noisy baseline; scan artefacts or stellar flares, nothing to follow"
-4673291384351392640,rejected,"non-lens highlat_burst: single-transit spike (rule now requires >= 2 bright transits)"
+4673291384351392640,rejected,non-lens highlat_burst: single-transit spike (rule now requires >= 2 bright transits)
 4075568344919933568,doubtful,"lens-like 0.5 mag brightening 2016-17 (3 visits, peak in solar conjunction, tE~115 d unconstrained); not in TNS; but a 2-parameter DR3 source (no colour/parallax) 1.26 arcsec from a G 17.9 VSX eclipsing binary, so scan-dependent blending is likely"
-2804516135646880512,rejected,"non-lens highlat_burst: at BJD ~2457810 bright (15.0) and normal/faint (16.5-16.7) transits are mixed within days: scan contamination"
-3499383398225715712,rejected,"non-lens highlat_burst: at BJD ~2457530 bright (13.0) and faint (14.8) transits are mixed: scan contamination"
+2804516135646880512,rejected,non-lens highlat_burst: at BJD ~2457810 bright (15.0) and normal/faint (16.5-16.7) transits are mixed within days: scan contamination
+3499383398225715712,rejected,non-lens highlat_burst: at BJD ~2457530 bright (13.0) and faint (14.8) transits are mixed: scan contamination
 1328757431346007680,doubtful,"non-lens highlat_burst: 1.3 mag in G on one visit (2 transits), BP weakly brighter; G 18.7 at b=+45, possible dwarf-nova normal outburst or flare; too little data"
-3530751640330378880,rejected,"non-lens highlat_burst: three single-transit spikes in separate visits with normal transits between (rule now needs >= 90% bright transits inside the burst)"
+3530751640330378880,rejected,non-lens highlat_burst: three single-transit spikes in separate visits with normal transits between (rule now needs >= 90% bright transits inside the burst)
 3529515033347119232,known-other,"non-lens periodic_bumps: red (BP-RP 1.68) star at b=+51 with 0.3-0.45 mag brightenings on 6 visits, no period (LS power < 0.3): flaring M dwarf"
-23513026097008000,rejected,"(see above) also fails the >= 90% bright-transit rule"
+23513026097008000,rejected,(see above) also fails the >= 90% bright-transit rule
 5248204951998572928,known-type,"deep dimming: 4 single-transit dips (G 0.4-0.8, RP confirms) with a normal transit of the same visit ~2 h away: short eclipses of an eclipsing binary, not a long dimming"
-1053563934499752832,rejected,"non-lens periodic_bumps: irregular single-visit brightenings and dips (flare-like / noisy); rule now needs each bump over >= 2 visits"
-1058438172625622272,rejected,"non-lens periodic_bumps: irregular single-visit 0.3-0.8 mag spikes (flare star or scan artefacts)"
+1053563934499752832,rejected,non-lens periodic_bumps: irregular single-visit brightenings and dips (flare-like / noisy); rule now needs each bump over >= 2 visits
+1058438172625622272,rejected,non-lens periodic_bumps: irregular single-visit 0.3-0.8 mag spikes (flare star or scan artefacts)
 615317836826509440,known-other,"deep dimming: smooth 0.5 mag fade 2018-19 in G/BP/RP, ongoing; Gaia DR3 quasar (PQSO 1.0, zero parallax/proper motion)"
-794032697323995776,known-other,"deep dimming: slow 0.5 mag variation in G/BP/RP; Gaia DR3 quasar (PQSO 1.0)"
+794032697323995776,known-other,deep dimming: slow 0.5 mag variation in G/BP/RP; Gaia DR3 quasar (PQSO 1.0)
 4309688111732019456,rejected,"0.9 mag brightenings 2019 alternate with normal transits (bright, normal, bright): G 14.1 star 1.05 arcsec away merges at some scan angles; source is 2-parameter in DR3, no BP/RP in DR4"
 1219956598248636800,known-other,"deep dimming over ~250 d: Gaia DR3 quasar (PQSO 1.0, no significant proper motion/parallax)"
-511253944640439168,rejected,"non-lens big_outburst: two single-transit 2.3 mag spikes 66 d apart with normal transits between (scan artefact)"
+511253944640439168,rejected,non-lens big_outburst: two single-transit 2.3 mag spikes 66 d apart with normal transits between (scan artefact)
 4090666220147659392,candidate,"promising: smooth 1.8 mag lens-like event peaking 2015-04 (BJD 2457104), tE ~150-210 d, u0 ~0.06-0.1, confirmed in BP/RP; G 19.1, BP-RP 2.0, l 10.05 b -2.89 (RA 274.684474, Dec -21.627170); outside OGLE-IV footprint (no OGLE 2014-16 event nearby), not in Gaia DR4 ML catalogue; parallax Delta chi2 10.5 but baseline chi2/n ~10 so not significant; still to check: Gaia Alerts 2015, MOA/KMT 2015 (sites down 2026-12-14)"
 507372221919554560,rejected,"slow 0.25 mag hump 2012-2018 (ASAS-SN V + Gaia), lens model fits, but DR3: Teff ~20000 K B star at 3.6 kpc in the Perseus arm (l 134), DR3 VarFlag VARIABLE: Be-star disc episode far more likely than a tE~600 d anticentre lens"
 2598868600387290880,known-other,"non-lens highlat_burst: stochastic 1.5 mag variability; Milliquas PGC 902578, X-ray AGN at z=0.089 (DR3 PQSO only 0.31, host galaxy)"
@@ -66,5 +66,5 @@ source_id,verdict,reason
 4186052770844145920,rejected,"irregular variable, not lensing: 0.7 mag fadings (BJD 2458360) and two separate brightenings (2458440, 2458535); no BP/RP photometry, RUWE 1.86; not in TNS"
 4039871768073096960,doubtful,"2015-09 brightening 2.1 mag (G 18.8 -> 16.7) seen on one visit, then 18.1 (+30 d) and 18.3 (+52 d); bluer at peak (BP-RP 0.79 vs 1.28) so likely a CV/dwarf-nova outburst, not lensing; crowded bulge field (G 14.5 star 7 arcsec); not in OGLE/KMT lens lists; OGLE dwarf-nova atlas and VSX not checked (VizieR down)"
 4052231068882375296,new-event,"2017-05 PSPL event (Gaia: G 16.0, peak +0.9 mag at BJD 2457880.6, tE ~10 d, achromatic in G/BP/RP); confirmed by ASAS-SN V (blended, +0.4 mag, t0 2457879.0, tE ~5 d, dchi2 102; no repeat in g 2018-2026, the one bright 2019 night has bad quality flags); RA 274.532210 Dec -27.621146 (l 4.69 b -5.58); not in Gaia DR4 ML cat., OGLE EWS (nearest 593 arcsec), KMTNet 2016-2025, TNS; VSX/SIMBAD not checked (VizieR down)"
-443453449168206464,candidate,"single 0.8 mag dimming between BJD 2457832 and 2458155 (>= 55 d, <= 320 d; G/BP/RP all dim) of a distant reddened star (G 18.7, BP-RP 1.9, Teff 5200 K, logg 3.8, A_G 1.8, plx 0.18+-0.13; l 144.7 b -3.0; RA 51.198504 Dec 53.265379); flat otherwise (scatter 0.03); same-scan test passes (7.5k-23k scan-mates, median offset < 0.002 mag); possibly a disk eclipse or YSO dipper; DR3 VARIABLE flag; VSX not checked (VizieR down); lower priority than 1211746751082986880 (no distance, no class)"
-4052262581050013952,rejected,"weak: only a ~0.2 mag G bump at BJD 2457300 (two transits); the fitted 0.5 mag peak falls in a data gap; BP/RP noisy; consistent with low-level variability"
+443453449168206464,candidate,"REPEATING deep dimmer: Gaia 2017 dip 0.8 mag (MJD 57832-58155, >=55 d) and ZTF 2020 dip 2.0 mag in r (ingress MJD 59034-59052 fast, egress slow to ~59250, ~220 d), plus shallow 0.15 mag sag 2023-11..2024-02; 14 ZTF neighbours flat (<0.04 mag at same brightness); flat otherwise 2014-2025; no WISE IR excess (W1-W2 -0.3); not in VSX (60 arcsec) or TNS (15 arcsec); no literature; SIMBAD not checked (CDS down); see docs/followup/443453449168206464.md"
+4052262581050013952,rejected,weak: only a ~0.2 mag G bump at BJD 2457300 (two transits); the fitted 0.5 mag peak falls in a data gap; BP/RP noisy; consistent with low-level variability
