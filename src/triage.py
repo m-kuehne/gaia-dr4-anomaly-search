@@ -105,6 +105,12 @@ def known_catalogues():
         d = pd.read_csv(f, sep=r"\s+", comment=None, skiprows=1, header=None, usecols=[0, 3, 4, 5],
                         names=["name", "ra", "dec", "tmax"])
         og.append(d)
+    # KMTNet event lists 2016-2025 (listpage.dat from kmtnet.kasi.re.kr/~ulens/event/<year>/), same role as OGLE EWS
+    import re as _re
+    for f in sorted((EXT / "kmt").glob("kmt_*.dat")):
+        rows = _re.findall(r"^(KMT-\d{4}-BLG-\d+)\s+\S+\s+\S+\s+\S+\s+(\d\d:\d\d:\d\d\.\d+)\s+([+-]\d\d:\d\d:\d\d\.\d+)\s+(\S+)",
+                           f.read_text(errors="ignore"), flags=_re.M)
+        og.append(pd.DataFrame(rows, columns=["name", "ra", "dec", "tmax"]))
     og = pd.concat(og, ignore_index=True)
     ogc = SkyCoord(og.ra.values, og.dec.values, unit=(u.hourangle, u.deg))
     return dr4, og, ogc

@@ -128,7 +128,7 @@ def sample() -> tuple[pd.DataFrame, dict]:
         vf = ROOT / "docs" / "followup" / "verdicts.csv"
         v = pd.read_csv(vf) if vf.exists() else pd.DataFrame(columns=["source_id", "verdict"])
         bad = set(v[v.verdict.isin(["rejected", "doubtful"])].source_id)
-        nl = c[~c.artefact & (c.known_variable | c.impostor | (c.colour_ok == 0) | c.source_id.isin(bad))]
+        nl = c[~c.artefact & ~c.known.astype(bool) & (c.known_variable | c.impostor | (c.colour_ok == 0) | c.source_id.isin(bad))]
         rows.append(nl[["source_id", "l", "b", "g_med", "vsx"]].assign(origin="candidate"))
     pool_lc = {}
     for p in glob.glob(str(SRCH / "lc_nonlens" / "*.parquet")):
