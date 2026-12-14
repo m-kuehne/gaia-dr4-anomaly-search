@@ -84,6 +84,7 @@ def features(g: pd.DataFrame, full: bool) -> dict:
                plateau=(p70.max() - p70.min()) if len(p70) else 0.0,
                ongoing=bool(np.all(dm[-3:] > 0.5 * amp)), pre=t1 - t[0], t_peak=tpk + OFF,
                ep_min_n=min(len(e) for e in ep_t),
+               ep_min_vis=min(1 + int(np.sum(np.diff(e) > 2)) for e in ep_t),
                main_vis=1 + int(np.sum(np.diff(ep_t[k]) > 2)), main_n=len(ep_t[k]),
                win_frac=float(br[w].mean()), win_low=int(np.sum(dm[w] < -0.2)),
                ep_cv_amp=np.std(ep_amp) / np.mean(ep_amp) if len(eps) >= 3 else np.nan,
@@ -112,7 +113,7 @@ def classify(f: pd.DataFrame) -> pd.DataFrame:
     f["highlat_burst"] = ((ab > 20) & (f.amp >= 1) & ((f.rise + f.decl) <= 60) & (f.n_ep <= 2) & (f.main_n >= 2) & (f.win_frac >= 0.9)
                            & (f.win_low == 0))  # no transit inside the burst far below the baseline (mixed scans)
     f["periodic_bumps"] = ((f.n_ep >= 3) & (f.amp >= 0.3) & (f.amp < 1) & (f.ep_cv_amp < 0.3) & (f.ep_cv_gap < 0.15)
-                           & (f.ep_min_n >= 2))
+                           & (f.ep_min_n >= 2) & (f.ep_min_vis >= 2))  # each bump over >= 2 visits (not flares)
     f["big_outburst"] = (f.amp >= 2) & single & (ab < 10)
     types = ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]
     f["types"] = f[types].apply(lambda r: ",".join(t for t in types if r[t]), axis=1)

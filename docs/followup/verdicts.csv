@@ -47,3 +47,5 @@ source_id,verdict,reason
 3529515033347119232,known-other,"non-lens periodic_bumps: red (BP-RP 1.68) star at b=+51 with 0.3-0.45 mag brightenings on 6 visits, no period (LS power < 0.3): flaring M dwarf"
 23513026097008000,rejected,"(see above) also fails the >= 90% bright-transit rule"
 5248204951998572928,known-type,"deep dimming: 4 single-transit dips (G 0.4-0.8, RP confirms) with a normal transit of the same visit ~2 h away: short eclipses of an eclipsing binary, not a long dimming"
+1053563934499752832,rejected,"non-lens periodic_bumps: irregular single-visit brightenings and dips (flare-like / noisy); rule now needs each bump over >= 2 visits"
+1058438172625622272,rejected,"non-lens periodic_bumps: irregular single-visit 0.3-0.8 mag spikes (flare star or scan artefacts)"
