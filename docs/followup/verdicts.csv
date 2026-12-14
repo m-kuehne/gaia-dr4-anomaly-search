@@ -39,3 +39,4 @@ source_id,verdict,reason
 23513026097008000,rejected,"non-lens highlat_burst: isolated 2-4 mag single-visit spikes, source not in Gaia DR3; same pattern as 3107258515041536 (bright-star contamination); neighbour check pending (VizieR down)"
 4674297403130482048,doubtful,"non-lens highlat_burst: isolated 1 mag spikes on single visits (BJD 2458100, 2458385) on a noisy baseline; scan artefacts or stellar flares, nothing to follow"
 4673291384351392640,rejected,"non-lens highlat_burst: single-transit spike (rule now requires >= 2 bright transits)"
+4075568344919933568,doubtful,"lens-like 0.5 mag brightening 2016-17 (3 visits, peak in solar conjunction, tE~115 d unconstrained); not in TNS; but a 2-parameter DR3 source (no colour/parallax) 1.26 arcsec from a G 17.9 VSX eclipsing binary, so scan-dependent blending is likely"
