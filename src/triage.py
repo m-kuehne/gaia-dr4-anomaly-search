@@ -177,6 +177,44 @@ def g_only(c: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["source_id", "gonly_n", "gonly_ratio", "g_only"])
 
 
+def bright_neighbour(c: pd.DataFrame, max_new: int = 40) -> pd.DataFrame:
+    """Spurious/contaminated sources next to bright stars: Gaia DR3 cone (5") via the CfA VizieR
+    mirror. Flags a neighbour >= 2 mag brighter than the candidate within 4" (its light enters
+    the candidate's window at some scan angles and fakes brightenings). Cached per source."""
+    import io
+    import requests
+    cache = TRI / "neighbours.parquet"
+    old = pd.read_parquet(cache) if cache.exists() else pd.DataFrame(columns=["source_id"])
+    todo = [r for r in c.itertuples(index=False) if r.source_id not in set(old.source_id)][:max_new]
+    rows = []
+    for r in todo:
+        url = ("https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I/355/gaiadr3"
+               f"&-c={r.ra}+{r.dec:+}&-c.rs={60 if r.pos_approx else 5}&-out=Source,Gmag,_r&-sort=_r")
+        try:
+            txt = requests.get(url, timeout=60).text
+        except requests.RequestException:
+            break
+        lines = [ln for ln in txt.splitlines() if ln and not ln.startswith("#") and ln[0].isdigit()]
+        t = pd.read_csv(io.StringIO("\n".join(lines)), sep="\t", names=["src", "gmag", "r"])
+        t["gmag"] = pd.to_numeric(t.gmag, errors="coerce")
+        me = t[t.src == r.source_id]
+        r0 = float(me.r.iloc[0]) if len(me) else 0.0  # offset of the approximate position
+        t = t[t.src != r.source_id]
+        sep = (t.r - r0).abs() if len(me) else t.r
+        nb = t[(sep < 4) & (t.gmag < r.g_med - 2)]
+        if r.pos_approx and not len(me):  # cannot locate the candidate: do not guess
+            nb = t.iloc[:0]
+        rows.append(dict(source_id=r.source_id, in_dr3=bool(len(me)),
+                         dr3_has_phot=bool(len(me) and np.isfinite(me.gmag.iloc[0])),
+                         nb_dmag=float(r.g_med - nb.gmag.min()) if len(nb) else np.nan,
+                         nb_sep=float(sep[nb.index].min()) if len(nb) else np.nan))
+    new = pd.DataFrame(rows)
+    allc = pd.concat([old, new], ignore_index=True).drop_duplicates("source_id", keep="last") if len(new) else old
+    if len(allc):
+        allc.to_parquet(cache)
+    return allc
+
+
 def colour_test(c: pd.DataFrame, max_new: int = 15) -> pd.DataFrame:
     """Fit BP and RP with the G-band magnification curve (free Fs, Fb per band)."""
     cache = TRI / "colour.parquet"
@@ -304,6 +342,10 @@ def run_once():
     _lap("colour+g_only")
     c["g_only"] = c.g_only.astype("boolean").fillna(False).astype(bool)
     c["artefact"] = c.artefact | c.g_only
+    fresh_nb = c[~c.artefact & ~c.known].sort_values("dchi2", ascending=False)
+    c = c.merge(bright_neighbour(fresh_nb), on="source_id", how="left")
+    c["bright_nb"] = c.nb_dmag.notna()
+    c["artefact"] = c.artefact | c.bright_nb
     both = c.bp_dchi2.notna() & c.rp_dchi2.notna()
     # relative criteria (absolute chi2 fails for bright stars with tiny errors, as for G in the search):
     # the G-band lensing shape must explain >= 80% of the variance in BP and in RP, and the source
@@ -345,7 +387,7 @@ def run_once():
         plot(r, TRI / "plots" / f"{r['rank']:03d}_{r.source_id}.png")
     _lap("rank+plots")
     n_new = int((~c.artefact & ~c.known & ~c.known_variable & ~c.impostor).sum())
-    summary = (f"{len(c)} candidates: artefacts {int(c.artefact.sum())} (single-visit {int(c.single_visit.sum())}, G-only {int(c.g_only.sum())}, "
+    summary = (f"{len(c)} candidates: artefacts {int(c.artefact.sum())} (single-visit {int(c.single_visit.sum())}, G-only {int(c.g_only.sum())}, bright neighbour {int(c.bright_nb.sum())}, "
                f"epoch clusters {int(c.epoch_cluster.sum())}); known {int(c.known.sum())} "
                f"(Gaia DR4 cat. {int(c.known_gaia_dr4.sum())}, OGLE {int((c.known_ogle != '').sum())}); "
                f"in VSX {int((c.vsx != '').sum())}; ASAS-SN repeat/variable {int(c.impostor.sum())}; remaining {n_new} "
