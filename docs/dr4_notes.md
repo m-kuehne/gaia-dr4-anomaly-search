@@ -248,3 +248,8 @@ Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.
 ### KMTNet event lists (2026-12-14)
 - Triage now also matches the KMTNet 2016–2025 event lists (24,747 events, `listpage.dat` per year; data/ext/kmt). This caught 4042317292285530624 = KMT-2019-BLG-2322, which the alert-only page (1,368 of 3,303 events in 2019) had missed.
 - The new events stay new: 4143806609213044608 (2018) has no KMT or OGLE event within 2.7°, 4090666220147659392 (2015) none within 48′ (KMT lists start in 2016), 170329679884731008 is far outside the bulge.
+
+### New event 4052231068882375296 (2026-12-14)
+- Bulge (l 4.69, b −5.58), G 16.0, RA 274.532210, Dec −27.621146. Gaia: achromatic +0.9 mag at BJD 2457880.6 (2017-05-14), rising from +0.23 at 2457866; tE ~10 d.
+- ASAS-SN V (star 65342905, blended with a G 16.3 star 6″ away) confirms it: +0.4 mag from 2457873 to 2457891, peak 2457879; PSPL t0 2457879.0, tE ~5 d, Δχ² 102. No repeat in 912 g nights 2018–2026.
+- Not in the Gaia DR4 microlensing catalogue, OGLE EWS (nearest event 593″), KMTNet 2016–2025 or TNS. Short and faint, so no mass.
