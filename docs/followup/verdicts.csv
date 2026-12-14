@@ -25,3 +25,4 @@ source_id,verdict,reason
 4807754470945588096,known-other,"non-lens flag highlat_burst: ASASSN-17el, WZ Sge-type dwarf nova superoutburst (rule validation)"
 4319999056903379328,known-other,"non-lens flag big_outburst: PGIR20dwf, EXor young-star outburst (rule validation)"
 5978872961718514304,doubtful,"non-lens flag big_outburst: single-visit G spike with very noisy BP; Gaia DR3 'L' variable"
+5614846347055336576,rejected,"non-lens flag periodic_bumps: single-day 0.5 mag spikes on BJD 2457090/7283/7378/7558 coincide with deviant dates of neighbouring stars (l~241, b~-1): scan systematics"

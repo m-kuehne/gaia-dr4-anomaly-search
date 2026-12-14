@@ -174,6 +174,31 @@ def run():
             feats.append(dict(source_id=r.source_id, **f))
     f = s.merge(pd.DataFrame(feats), on="source_id")
     f = classify(f)
+    # shared-date systematics: flagged brightenings whose bright dates coincide with deviant dates of
+    # other stars in the same ~1.8 deg cell (saved pool / dimming light curves) are scan artefacts
+    dev = {}
+    for p in glob.glob(str(SRCH / "lc_dim" / "*.parquet")) + glob.glob(str(SRCH / "lc_nonlens" / "*.parquet")):
+        for sid, g in pd.read_parquet(p).groupby("source_id"):
+            mm = ZP - 2.5 * np.log10(g.f.values)
+            md = np.median(mm)
+            sg = max(1.4826 * np.median(np.abs(mm - md)), 0.02)
+            dev[int(sid)] = set(np.round(g.t.values[np.abs(mm - md) > max(4 * sg, 0.1)]).astype(int))
+    cell = lambda x: int(x) >> (35 + 2 * (12 - 5))  # noqa: E731
+    shared = []
+    for r in f.itertuples(index=False):
+        if r.types == "":
+            shared.append(0)
+            continue
+        g, _ = _load_g(r.source_id, pool_lc)
+        mm = g.g_mag.values
+        mine = set(np.round(g.g_obs_time.values[(np.percentile(mm, 75) - mm) > 0.5 * r.amp]).astype(int))
+        mine |= {d + 1 for d in mine} | {d - 1 for d in mine}
+        n = sum(1 for s2, ds in dev.items() if s2 != r.source_id and cell(s2) == cell(r.source_id) and len(mine & ds) >= 2)
+        shared.append(n)
+    f["date_cluster"] = np.array(shared) >= 1
+    f.loc[f.date_cluster, "types"] = ""
+    for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
+        f.loc[f.date_cluster, t_] = False
     f.to_csv(OUT / "features.csv", index=False)
     fl = f[f.types != ""].sort_values("amp", ascending=False)
     fl.to_csv(OUT / "flagged.csv", index=False)
