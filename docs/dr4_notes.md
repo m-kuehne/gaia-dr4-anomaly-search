@@ -214,3 +214,25 @@ Validation:
 - **Follow-up of the faint top candidates** (verdicts in `docs/followup/verdicts.csv`): none survive.
   - The best is 5313169665247569920 (G 19, smooth 0.5 mag 2016 hump). It is asymmetric (fast rise, ~500 d decline); PSPL+parallax χ²/n 5.5. Doubtful.
 - `src/wake_on_candidates.py` polls the triage every 10 min. It exits when an unreviewed, non-colour-inconsistent candidate appears (≥ 3 visits, colour-consistent, or G < 16), or when the search stalls or finishes.
+
+### One pass, many analyses (2026-12-14)
+The download is the bottleneck, so every analysis now runs on the same streamed data. Only the interesting parts are kept: the project uses 2.2 GB, and about 6 GB is expected at the end.
+
+**In the stream** (`src/lens_search.py` → `src/oddity.py`, ~1 s CPU per file versus ~60 s download):
+1. The lensing fit, as before.
+2. A **non-lens pool**: single, large (> 1 mag), well-sampled brightenings on a flat baseline that are not lens-shaped. Their G light curves go to `data/search/lc_nonlens/`.
+3. **Oddity statistics** for every kept star: skewness, von Neumann η, robust amplitudes up/down, and counts of 4σ deviant epochs. Only extremes are stored (~0.6%, ~22 kB per file) in `data/search/odd/`.
+4. A **dimming detector**: G light curves of dimming events go to `data/search/lc_dim/`.
+
+The first 5,686 files were searched before items 2–4 existed:
+- `python src/lens_search.py --odd-only` re-streams them for items 3–4 after the main run (`done_odd.txt`).
+- `src/nonlens_backfill.py` fetched the 300 largest pool brightenings from them.
+
+**Analysis** (`src/nonlens.py`, run after each triage pass):
+- **Shape features:** amplitude, episodes, rise/decline, plateau, ongoing, colour change at peak and in the late decline.
+- **Rare-type rules:** FUor-like, merger-like, high-latitude burst, periodic bumps, big outburst.
+- **Validation:** the rules found ASASSN-17el (WZ Sge dwarf-nova superoutburst) and PGIR20dwf (EXor) without being told. The first high-latitude "unknown" was SN 2018hom (SN Ic-BL, z = 0.036), so outbursts far from the plane must also be checked against TNS.
+- **Dimming review:** a real dip must be contiguous (≥ 60% of the epochs in the dip window faint, ≥ 2 visits), ≥ 0.5 mag, ≥ 30 d, on a flat baseline. Dips in neighbouring stars (same ~1.8° cell) on the same dates are rejected as systematics; all strong dips in the first files were of that kind.
+- `src/wake_on_candidates.py` also wakes on new non-lens flags and deep dimmings.
+
+**New lensing candidates:** 5863499080621244928 (G 14.7, 0.3 mag 2017–18 hump) is rejected: the star is variable outside the event (ASAS-SN g bumps 2020–26), RUWE 1.58. It is the same kind of star as 5313602357441637888.

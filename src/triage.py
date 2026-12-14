@@ -415,6 +415,12 @@ def main():
                 run_once()
             except Exception as ex:  # noqa: BLE001
                 log("triage", f"FAILED {type(ex).__name__}: {ex}")
+            try:
+                import nonlens
+                nonlens.run()
+                nonlens.run_dimming()
+            except Exception as ex:  # noqa: BLE001
+                log("nonlens", f"FAILED {type(ex).__name__}: {ex}")
             last = n
         time.sleep(60)
 

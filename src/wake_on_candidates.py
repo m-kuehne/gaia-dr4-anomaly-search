@@ -25,8 +25,12 @@ def remaining():
 
 def main():
     if "--init" in sys.argv:
-        SEEN.write_text("\n".join(str(s) for s in remaining().source_id))
-        print(f"marked {len(remaining())} as seen")
+        ids = list(remaining().source_id)
+        nlf = TRI.parent / "nonlens" / "flagged.csv"
+        if nlf.exists():
+            ids += list(pd.read_csv(nlf).source_id)
+        SEEN.write_text("\n".join(str(s) for s in ids))
+        print(f"marked {len(ids)} as seen")
         return
     seen = set(int(x) for x in SEEN.read_text().split()) if SEEN.exists() else set()
     while True:
@@ -45,6 +49,30 @@ def main():
             new = r[~r.source_id.isin(seen)]
         except Exception as ex:  # file being rewritten
             new = []
+        try:
+            nl = pd.read_csv(TRI.parent / "nonlens" / "flagged.csv")
+            nl = nl[~nl.source_id.isin(seen)]
+        except Exception:
+            nl = []
+        try:
+            dd = pd.read_csv(TRI.parent / "nonlens" / "dimmings.csv")
+            dd = dd[dd.deep_dimming & ~dd.source_id.isin(seen)]
+            if len(dd):
+                print(f"NEW DEEP DIMMINGS ({len(dd)}):")
+                print(dd[["source_id", "l", "b", "gmed", "amp_dn", "dim_span", "n_dim", "n"]].round(2).to_string(index=False))
+                seen |= set(dd.source_id)
+                SEEN.write_text("\n".join(str(s) for s in seen))
+                if not len(nl) and not len(new):
+                    return
+        except Exception:
+            pass
+        if len(nl):
+            print(f"NEW NON-LENS FLAGS ({len(nl)}):")
+            print(nl[["source_id", "origin", "types", "l", "b", "amp", "n_ep", "rise", "decl", "plateau", "vsx"]].round(2).to_string(index=False))
+            seen |= set(nl.source_id)
+            SEEN.write_text("\n".join(str(s) for s in seen))
+            if not len(new):
+                return
         if len(new):
             print(f"NEW CANDIDATES ({len(new)}):")
             print(new[["rank", "source_id", "zone", "l", "b", "g_med", "tE", "u0", "fs", "amax", "dchi2", "n_vis", "colour_ok"]].round(2).to_string(index=False))

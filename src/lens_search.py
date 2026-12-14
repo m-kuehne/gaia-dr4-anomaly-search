@@ -35,15 +35,18 @@ import torch
 sys.path.insert(0, str(Path(__file__).parent))
 from bulk import BulkProduct, _fs  # noqa: E402
 from status import Job, log  # noqa: E402
+import oddity  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
 OUTD = ROOT / "data" / "search"
 (OUTD / "fits").mkdir(parents=True, exist_ok=True)
 (OUTD / "lc").mkdir(parents=True, exist_ok=True)
+(OUTD / "lc_nonlens").mkdir(parents=True, exist_ok=True)
 COLS = ["source_id", "g_obs_time", "g_flux", "g_flux_error"]
 ZP = 25.6874
 MIN_EPOCHS, G_MAX = 30, 19.5
 Z_BRIGHT, N_BRIGHT_MIN, FRAC_BRIGHT_MAX = 4.0, 3, 0.4
+ODD_ONLY = False  # set by --odd-only (second pass over files searched before oddity.py existed)
 TE_GRID = np.geomspace(5, 1500, 16)
 U0_GRID = np.array([0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0])
 T0_OFF = np.array([-1.5, -1.0, -0.6, -0.3, 0.0, 0.3, 0.6, 1.0, 1.5])  # in units of tE, around brightest epoch
@@ -240,6 +243,16 @@ def fit_sources(T, Fx, sig):
     return {k: v.detach().cpu().numpy() for k, v in best.items()}
 
 
+def is_nonlens_pool(df: pd.DataFrame) -> pd.Series:
+    """Large (> 1 mag), well-sampled, single-episode brightenings on a flat baseline that are NOT
+    lens-shaped: kept for the 'interesting non-lens' analysis (FUor-like, mergers, outbursts)."""
+    with np.errstate(all="ignore"):
+        dm = 2.5 * np.log10((df.Fs * df.amax + df.Fb) / (df.Fs + df.Fb))
+        ratio = df.chi2 / df.chi2_flat
+    return ((dm > 1) & (ratio > 0.1) & (ratio < 0.5) & (df.chi2nu_out < 2) & (df.n_event >= 8)
+            & (df.n_rise >= 2) & (df.n_fall >= 2) & (df.tE > 30) & (df.g_med < 19) & ~df.candidate)
+
+
 def is_candidate(df: pd.DataFrame) -> pd.Series:
     # Gaia sampling is sparse: require magnified epochs on both sides of t0, a lens model that
     # explains >= 90% of the variance, and a flat baseline outside the event.
@@ -267,6 +280,13 @@ def process(tb, path: str) -> dict:
     sid, t, f, e = sid[sel], t[sel], f[sel], e[sel]
     stats = dict(n_src=len(uniq), n_kept=int(keep_src.sum()), n_survive=0, n_fit=0, n_cand=0)
     if not len(sid):
+        return stats
+    # same in-memory data: 'anything weird' statistics and dimming detector (CPU, ~1 s per file)
+    od = oddity.run(sid, t, f, e, Path(path).stem)
+    stats.update(n_odd=od["n_odd"], n_dim=od["n_dim_event"])
+    with open(OUTD / "done_odd.txt", "a") as fh:
+        fh.write(path + "\n")
+    if ODD_ONLY:
         return stats
     # batches of ~25k sources, sorted by epoch count to limit padding
     us, st, ct = np.unique(sid, return_index=True, return_counts=True)
@@ -298,6 +318,10 @@ def process(tb, path: str) -> dict:
         name = Path(path).stem
         if len(df):
             df.to_parquet(OUTD / "fits" / f"{name}.parquet")
+        pool = df[is_nonlens_pool(df)]
+        if len(pool):
+            m = np.isin(sid, pool.source_id.values)
+            pd.DataFrame(dict(source_id=sid[m], t=t[m], f=f[m], e=e[m])).to_parquet(OUTD / "lc_nonlens" / f"{name}.parquet")
         cands = df[df.candidate]
         if len(cands):
             m = np.isin(sid, cands.source_id.values)
@@ -316,6 +340,7 @@ def main():
     ap.add_argument("--validate", action="store_true")
     ap.add_argument("--max-files", type=int, default=0)
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--odd-only", action="store_true", help="oddity/dimming pass over already-searched files")
     a = ap.parse_args()
     bp = BulkProduct("Photometry/EpochPhotometry")
     if a.validate:
@@ -328,9 +353,16 @@ def main():
     done_f = OUTD / "done.txt"
     done = set(done_f.read_text().split("\n")) if done_f.exists() and not a.validate else set()
     todo = [p for p in files if p not in done]
+    if a.odd_only:
+        global ODD_ONLY
+        ODD_ONLY = True
+        df_ = OUTD / "done_odd.txt"
+        done_odd = set(df_.read_text().split("\n")) if df_.exists() else set()
+        todo = [p for p in files if p in done and p not in done_odd]
+        done = set()
     if a.max_files:
         todo = todo[: a.max_files]
-    job = Job("lens_search" if not a.validate else "lens_search_validate", len(todo) + len(done & set(files)),
+    job = Job("odd_pass" if a.odd_only else ("lens_search" if not a.validate else "lens_search_validate"), len(todo) + len(done & set(files)),
               f"GPU microlensing search ({DEV}), {len(todo)} files to do, {len(done)} already done")
     job.done = len(done & set(files))
     tot = dict(n_src=0, n_kept=0, n_survive=0, n_fit=0, n_cand=0, mb=0.0)
@@ -382,7 +414,9 @@ def main():
         if a.validate and "df" in st:
             hit = st["df"][st["df"].source_id == VALIDATE_SID]
             log("search", "VALIDATE target row:\n" + (hit.T.to_string() if len(hit) else "target NOT recovered"))
-        if not a.validate:
+        tot["n_odd"] = tot.get("n_odd", 0) + st.get("n_odd", 0)
+        tot["n_dim"] = tot.get("n_dim", 0) + st.get("n_dim", 0)
+        if not a.validate and not a.odd_only:
             with open(done_f, "a") as fh:
                 fh.write(p + "\n")
         n_done += 1
@@ -391,7 +425,7 @@ def main():
                    candidates=tot["n_cand"], MBps=f"{tot['mb'] / el:.0f}", gpu_mem=f"{torch.cuda.max_memory_allocated() / 1e9:.1f}GB")
         if n_done % 20 == 0 or a.validate:
             log("search", f"{job.done}/{job.total} files | {tot['n_src'] / 1e6:.1f}M sources, {tot['n_kept'] / 1e6:.1f}M G<{G_MAX} "
-                          f"| {tot['n_survive']} prefilter survivors | {tot['n_cand']} candidates | "
+                          f"| {tot['n_survive']} prefilter survivors | {tot['n_cand']} candidates | {tot.get('n_odd', 0)} odd, {tot.get('n_dim', 0)} dimming | "
                           f"{tot['mb'] / el:.0f} MB/s in-memory | ETA {job.eta()}")
     job.finish(f"{tot['n_src'] / 1e6:.1f}M sources, {tot['n_cand']} candidates")
 

@@ -20,7 +20,7 @@ OFF = 2455197.5
 
 def load_asassn(aid):
     a = pd.read_csv(OUT / f"asassn_{aid}.csv", comment="#")
-    a = a[(a.detected == 1) & ((a.quality & 0x0613) == 0) & (a.mag_err < 0.1)]
+    a = a[(a.detected == 1) & ((a.quality & 0x0613) == 0) & (a.mag_err < 0.25)]
     return a
 
 
