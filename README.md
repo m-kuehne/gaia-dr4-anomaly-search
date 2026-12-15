@@ -112,8 +112,15 @@ observed in the same scans are unaffected ([`src/same_scan.py`](src/same_scan.py
 [`src/dark_companions.py`](src/dark_companions.py) and [`src/bh_vet.py`](src/bh_vet.py) compute the mass of an unseen
 companion for all 4.3 million astrometric orbits in DR4. The 25 black holes DPAC named are reproduced to within 1% (median).
 Outside DPAC's black-hole table, 629 orbits need a companion heavier than 3 M☉. All but three could hide ordinary stars,
-and those three have poorly measured orbits. **We find no black hole that DPAC missed.** The neutron-star range
-(1.4–3 M☉, 11,214 orbits) is being checked.
+and those three have poorly measured orbits. **We find no black hole that DPAC missed.**
+
+**Neutron-star range (1.4–3 M☉).**
+- **The search:** 11,214 good-quality orbits need a companion above 1.4 M☉. 61 pass the luminous-companion test.
+- **Period artefact:** 14 of those 61 have periods of 86–95 d (a quarter year). That is 23% of the candidates but only 0.3% of all orbits, so it is a scanning artefact, and we keep only periods above 200 d.
+- **Result:** this leaves [16 candidates](docs/ns_candidates.csv) with periods of 1.2–4.7 years. Their primaries are K and M dwarfs (M_G 5–11), and their companions weigh 1.4–3 M☉ (16% lower bound 1.41–2.2). Two of the 16 are flagged (one poor fit, one inconsistent primary).
+- **Validation:** 20 of the 21 neutron-star candidates of [El-Badry et al. 2024](https://arxiv.org/abs/2405.00089) (from DR3 plus radial-velocity follow-up) are in the DR4 orbit table. They come out with the same periods and masses within 2% (median), so the masses are trustworthy.
+- **Comparison:** none of the 16 is among El-Badry's 21 or their rejected list. Their stars are bright and Sun-like, where our conservative test cannot exclude a hidden pair of stars. Ours are faint dwarfs, where the test can. So the two lists complement each other.
+- **Caveat:** each candidate needs radial-velocity follow-up to confirm. A close pair of massive white dwarfs is the main alternative to a neutron star.
 
 ## Setup
 

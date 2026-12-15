@@ -260,3 +260,16 @@ Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.
 - Outside DPAC's BH table, 629 orbits have m2 (16% lower bound) > 3 M☉.
 - `src/bh_vet.py` luminous-companion test (an inner pair of two main-sequence stars of m2_lo/2 must be ≥ 2× brighter than the whole system after the maximum ApXp extinction): all 25 named BHs pass (margins 1.5–13.7 mag); of the 629, 626 could hide stars and the 3 that pass are OrbitalPoorlyConstrained with a0 S/N 1–5. **No new black hole in the DR4 orbit catalogue**: DPAC's table appears complete for massive dark companions.
 - Next: the neutron-star range (11,214 good-quality orbits with m2_lo > 1.4 M☉).
+
+### Neutron-star range (2026-12-15)
+- **Input:** `src/bh_fetch.py` fetched GaiaSource and ApXp for all 11,214 good orbits with m2_lo > 1.4 M☉. `bh_vet` then finds 61 dark and good orbits.
+- **Period artefact:** the dark candidates pile up at 70–78 d and 86–95 d (quarter-year alias). 23% of the dark candidates sit at 86–95 d, against 0.3% of all orbits. Cut: P > 200 d leaves 16, written to `docs/ns_candidates.csv`.
+- **Validation against El-Badry et al. 2024 (arXiv:2405.00089), 21 NS candidates:**
+  - 20 have DR4 orbits. Periods match, and m2 comes out at a median 0.98× their RV-based masses.
+  - 5 of them have m2_lo > 1.4, and all 5 are "could_be_stars" in our test: Sun-like primaries with M_G about 4, where an inner pair of 0.7–0.95 M☉ dwarfs could hide.
+  - The test is decisive only for faint (K/M) primaries. None of our 16 is in their 21 or their rejected list (Appendix A).
+- **Flags:**
+  - 5504913429290801280: GoF 7.9.
+  - 3985781052856829440: M_G 13.2 with BP-RP 0.73 and logg 1.1 do not fit together, so the primary mass is unreliable.
+  - 3214320405835578240: no DPAC m1.
+- **Open:** radial velocities and SIMBAD/VizieR checks (CDS down). Compare with DPAC DR4 papers, which may have their own NS list.
