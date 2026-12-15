@@ -277,3 +277,10 @@ Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.
   - All 16 are in the GAMS catalogue (arXiv:2612.15890; TAP https://tap.gams-triage.org/tap, table gams_dr4.catalog_default; result in data/search/bh/gams_match.csv). The 13 with m1 have p_tr ≤ 0.021, i.e. class III (dark), with q_min·m1 = 1.57–3.08 M☉, which agrees with our m2. The 3 without m1 are in the catalogue as status no_m1.
   - 5 are also in thedavidwilson/gaia-dr4-dark-remnants: 3529448096281322368, 900892175138865280, 2820326936759269760, 3953192181044704896 (Gold) and 3985781052856829440 (Silver; WD primary, SDSS J1039+1739).
   - Conclusion: the NS range gives no new discovery, only an independent confirmation.
+
+### Catalogue checks (2026-12-15)
+- **Working mirrors:** CDS is still down. The Harvard mirrors work: SIMBAD TAP at https://simbad.cfa.harvard.edu/simbad/sim-tap/sync and VizieR asu-tsv at https://vizier.cfa.harvard.edu/viz-bin/asu-tsv. Gaia Alerts (gsaweb) is still unreachable.
+- **4090666220147659392 is KNOWN:** OGLE GVS event BLG656.21.70501 (Mroz+2020, J/ApJS/249/16; t0 2457110.6, tE 92-99 d). It was removed from the README table. The lesson: the OGLE EWS lists do not cover the GVS plane fields, so we also check J/ApJS/249/16 for plane events.
+- **All other open findings:** no SIMBAD object within 10" (only the white dwarf's catalogue entries). No match within 5" in VSX, Gaia DR3 vari classes, ATLAS, ZTF or ASAS-SN variable catalogues, or OGLE dwarf novae.
+- **Marton+2019 YSO classifier:** 443453449168206464 has P(YSO) 0.17, so not a clear YSO. 5522127482121195264 has P(YSO) 0.985.
+- **WD 1211746751082986880:** CatWISE W1 17.87, W2 17.53; G-W1 1.55 is roughly photospheric, so no significant IR excess.
