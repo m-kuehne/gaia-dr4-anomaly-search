@@ -87,6 +87,7 @@ ordinary variables, 12 doubtful, 13 known objects, and the ones below.
 | 170329679884731008 | 60.10738, +32.59095 | 2017-09-24 | ΔG 2.2 mag, tE 48 d, lens mass 0.14 M☉ | ASAS-SN V, Gaia astrometry | Candidate 1 above |
 | 4143806609213044608 | 269.77087, −17.77351 | 2018-08-21 | ΔG 1.2 mag, tE 24 d, u0 0.25 | ASAS-SN V/g | [notes](docs/followup/4143806609213044608.md); just outside the OGLE and KMTNet fields |
 | 4052231068882375296 | 274.53221, −27.62115 | 2017-05-13 | ΔG 0.9 mag, tE 5–10 d | ASAS-SN V (blended) | [Gaia light curve](docs/followup/4052231068882375296_gaia.png); no repeat in ASAS-SN 2018–2026 |
+| 4052873291135325312 | 276.61870, −25.94473 | 2019-09-13 | ΔG 0.3 mag, tE ≈ 35 d | ASAS-SN g (clean, same shape) | [Gaia + ASAS-SN light curve](docs/followup/4052873291135325312_gaia_asassn.png); bright bulge giant (G 14.2) just outside the OGLE/KMT fields; flat 2016–2026 otherwise |
 | 4090666220147659392 | 274.68447, −21.62717 | 2015-04 | ΔG 1.8 mag, tE 150–210 d, achromatic | Gaia G/BP/RP only | [Gaia light curve](docs/followup/4090666220147659392_gaia.png); the 2015 Gaia and MOA alert lists are not yet checked |
 
 Checked for each event: the Gaia DR4 microlensing catalogue (Wyrzykowski et al. 2026), OGLE-IV EWS 2014–2019,
