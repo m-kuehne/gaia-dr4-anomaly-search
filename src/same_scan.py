@@ -22,7 +22,7 @@ ZP = 25.6874
 
 def run(sid: int, path: str, thr: float = 0.3):
     bp = BulkProduct("Photometry/EpochPhotometry")
-    with _fs.open(bp.url + path, "rb", block_size=16 * 2**20) as f:
+    with _fs.open(bp.url + path, "rb", block_size=2**20, cache_type="none") as f:
         tb = pq.ParquetFile(f).read(columns=["source_id", "g_obs_time", "g_flux"])
     df = tb.to_pandas()
     df = df[np.isfinite(df.g_obs_time) & (df.g_flux > 0)]

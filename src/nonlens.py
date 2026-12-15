@@ -240,6 +240,14 @@ def run():
         f.loc[q, "types"] = ""
         for t_ in ["fuor_like", "merger_like", "highlat_burst", "periodic_bumps", "big_outburst"]:
             f.loc[q, t_] = False
+    # label known VSX variables whose triage VSX field is empty (triage lookup may have failed)
+    if (f.types != "").any():
+        nov = (f.types != "") & f.vsx.astype(str).str.strip().isin(["", "nan", "None"])
+        if nov.any():
+            vx = vsx_match(f.source_id[nov])
+            hit = nov & (f.source_id.map(lambda x: vx.get(int(x), 0)).fillna(0) > 0)
+            f["vsx"] = f.vsx.astype(object)
+            f.loc[hit, "vsx"] = "VSX(3as)"
     # flare stars: single-visit bursts on red, intrinsically faint stars (M dwarfs)
     if (f.types != "").any():
         src = dr4_source(f.source_id[f.types != ""])

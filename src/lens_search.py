@@ -82,8 +82,8 @@ def file_order(bp: BulkProduct) -> list[str]:
 def read_file(bp: BulkProduct, path: str):
     for attempt in range(5):
         try:
-            with _fs.open(bp.url + path, "rb", block_size=16 * 2**20) as f:
-                tb = pq.ParquetFile(f).read(columns=COLS)
+            with _fs.open(bp.url + path, "rb", block_size=2**20, cache_type="none") as f:
+                tb = pq.ParquetFile(f, pre_buffer=True).read(columns=COLS)
             return tb
         except Exception as ex:  # noqa: BLE001
             if attempt == 4:

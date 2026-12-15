@@ -123,7 +123,7 @@ def locate(source_ids, cache: dict) -> dict[tuple[str, int], list[int]]:
 
 
 def _read(path: str, rg: int, sids: list[int]) -> pd.DataFrame:
-    with _fs.open(CDN + path, "rb", block_size=8 * 2**20) as f:
+    with _fs.open(CDN + path, "rb", block_size=2**20, cache_type="none") as f:
         t = pq.ParquetFile(f).read_row_group(rg, columns=COLUMNS)
     t = t.filter(pc.is_in(t["source_id"], value_set=pa_array(sids)))
     return t.to_pandas()

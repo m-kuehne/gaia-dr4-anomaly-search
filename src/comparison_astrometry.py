@@ -46,7 +46,7 @@ def fetch_neighbourhood(n_rowgroups: int = 2) -> pd.DataFrame:
     import pyarrow.parquet as pq
     from bulk import _fs
     parts = []
-    with _fs.open(bp.url + path, "rb", block_size=8 * 2**20) as f:
+    with _fs.open(bp.url + path, "rb", block_size=2**20, cache_type="none") as f:
         pf_ = pq.ParquetFile(f)
         for k in rgs:
             parts.append(pf_.read_row_group(k, columns=COLS).to_pandas())

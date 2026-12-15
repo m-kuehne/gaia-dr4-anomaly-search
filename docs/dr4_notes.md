@@ -284,3 +284,7 @@ Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.
 - **All other open findings:** no SIMBAD object within 10" (only the white dwarf's catalogue entries). No match within 5" in VSX, Gaia DR3 vari classes, ATLAS, ZTF or ASAS-SN variable catalogues, or OGLE dwarf novae.
 - **Marton+2019 YSO classifier:** 443453449168206464 has P(YSO) 0.17, so not a clear YSO. 5522127482121195264 has P(YSO) 0.985.
 - **WD 1211746751082986880:** CatWISE W1 17.87, W2 17.53; G-W1 1.55 is roughly photospheric, so no significant IR excess.
+
+## Download volume (2026-12-15)
+- The 4 G-band columns we read are 43.5 MB of a ~223 MB EpochPhotometry file (19%). fsspec's default readahead cache with 16 MB blocks fetched ~100-140 MB per file instead (measured 97 MB/file on the network, 138 MB in a single-file test), so the first 22,800 files cost ~2.5-3 TB of downloads instead of ~1 TB.
+- Fix: open bulk files with `cache_type="none"` (exact byte-range requests) and `pre_buffer=True`. Single-file test: 43.5 MB in 5 requests. Processing speed is unchanged (~870 files/h); the GPU, not the network, is the bottleneck.

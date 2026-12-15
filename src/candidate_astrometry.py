@@ -33,7 +33,7 @@ def fetch(sid):
     import pyarrow.parquet as pq
     bp = BulkProduct(ca.PRODUCT)
     (path, rg), _ = next(iter(bp.locate([sid]).items()))
-    with _fs.open(bp.url + path, "rb", block_size=8 * 2**20) as f:
+    with _fs.open(bp.url + path, "rb", block_size=2**20, cache_type="none") as f:
         df = pq.ParquetFile(f).read_row_group(rg, columns=ca.COLS).to_pandas()
     df.to_parquet(cache)
     return df
