@@ -8,8 +8,6 @@ Goal: find variable or astrometric objects that the DPAC pipelines left
 unclassified or mis-handled, vet them against known catalogues, and publish
 short notes (RNAAS / arXiv) or a small catalogue.
 
-![explainer](docs/figures/explainer.png)
-
 ## New findings at a glance
 
 > Ranked by how interesting we think they are. All are candidates, not peer-reviewed. Each one was checked against the
@@ -19,18 +17,21 @@ short notes (RNAAS / arXiv) or a small catalogue.
 | # | Gaia DR4 source_id | What | Why it is interesting | Details |
 |---|---|---|---|---|
 | 1 | 443453449168206464 | Star that dims repeatedly: 0.8 mag (2017, Gaia), 2.0 mag (2020–21, ZTF), 0.15 mag (2023) | Probably a companion with a cold dusty disk crossing the star every ~3 years. Only a handful of such systems are known (e.g. ε Aur, EE Cep). Testable prediction: next dip around 2026–27. | [write-up](docs/followup/443453449168206464.md) |
-| 2 | 170329679884731008 | Unflagged 2017 microlensing event with an astrometric lens mass (0.14 M☉) | Missing from Gaia's own catalogue of 1,360 events; image shift seen in Gaia astrometry. Mass plausible, not proven. | [Candidate 1](#candidate-1-unflagged-2017-microlensing-event-with-lens-mass-measurement) |
-| 3 | 1211746751082986880 | White dwarf at 92 pc dimmed 0.5–0.7 mag for ≥ 52 days (2017) | Dimmings of weeks on a white dwarf are almost unheard of; possibly debris or dust passing in front. Single event (ZTF 2018–2025 flat). | [notes](docs/followup/1211746751082986880.md) |
-| 4 | 4052873291135325312 | Microlensing event in a bright bulge giant (G 14.2), 2019 | Confirmed by ASAS-SN; just outside the OGLE/KMTNet fields | [light curve](docs/followup/4052873291135325312_gaia_asassn.png) |
-| 5 | 4143806609213044608 | Microlensing event, 2018 (peak G 14.2) | Confirmed by ASAS-SN; outside the OGLE/KMTNet fields | [notes](docs/followup/4143806609213044608.md) |
-| 6 | 4052231068882375296 | Microlensing event, 2017 (+0.9 mag, ~10 d) | Confirmed by ASAS-SN (blended) | [light curve](docs/followup/4052231068882375296_gaia.png) |
-| 7 | 5522127482121195264 | Young star in Vela with dust-disk dimmings (2015, 2017, up to 0.66 mag) | New object of a known class ("dipper") | [verdicts](docs/followup/verdicts.csv) |
-| 8 | 4051602393069905664 | Weak microlensing candidate, 2019 (0.3 mag) | Clean shape, but no colour data and no independent confirmation | [verdicts](docs/followup/verdicts.csv) |
+| 2 | 170329679884731008 | Unflagged 2017 microlensing event with an astrometric lens mass (0.14 M☉) | Missing from Gaia's own catalogue of 1,360 events; image shift seen in Gaia astrometry. Mass plausible, not proven. | [section below](#lensing-event-170329679884731008-unflagged-2017-event-with-a-lens-mass-measurement) |
+| 3 | 1211746751082986880 | White dwarf at 92 pc dimmed 0.45–0.67 mag for ≥ 52 days (2017) | Dimmings of weeks on a white dwarf are almost unheard of; possibly debris or dust passing in front. Single event (ZTF 2018–2025 flat). | [notes](docs/followup/1211746751082986880.md) |
+| 4 | 4052873291135325312 | Microlensing event in a bright bulge giant (baseline G 14.2), 2019 | Confirmed by ASAS-SN; just outside the OGLE/KMTNet fields | [light curve](docs/followup/4052873291135325312_gaia_asassn.png) |
+| 5 | 4143806609213044608 | Microlensing event, 2018 (+1.2 mag, ~24 d) | Confirmed by ASAS-SN; outside the OGLE/KMTNet fields | [notes](docs/followup/4143806609213044608.md) |
+| 6 | 4052231068882375296 | Microlensing event, 2017 (+0.9 mag, 5–10 d) | Confirmed by ASAS-SN (blended) | [light curve](docs/followup/4052231068882375296_gaia.png) |
+| 7 | 5522127482121195264 | Young star in Vela with dust-disk dimmings (2015, 2017, up to 0.66 mag) | New object of a known class ("dipper") | [details](#long-dimmings) |
+| 8 | 4051602393069905664 | Weak microlensing candidate, 2019 (0.3 mag) | Clean shape, but no colour data and no independent confirmation | [details](#microlensing-events-not-found-in-any-catalogue-we-checked) |
 
 Turned out to be known (independent confirmations only): the OGLE Galactic-plane event 4090666220147659392 and the
-16 dark companions in the neutron-star range (see below).
+16 dark companions in the neutron-star range (see below). The full list of the 75 reviewed candidates, including the rejected
+ones, is in [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv).
 
-## Candidate 1: unflagged 2017 microlensing event with lens-mass measurement
+## Lensing event 170329679884731008: unflagged 2017 event with a lens-mass measurement
+
+![explainer](docs/figures/explainer.png)
 
 > **Status: candidate, not peer-reviewed.** Analysis by the author with AI assistance;
 > not yet checked by microlensing experts. Feedback is very welcome (open an issue).
@@ -38,8 +39,8 @@ Turned out to be known (independent confirmations only): the OGLE Galactic-plane
 
 **Source:** Gaia DR4 170329679884731008 (RA 60.10738°, Dec +32.59095°, l = 162.8°, b = −15.3°),
 a red giant (Teff ≈ 4820 K, log g ≈ 2.4) at ≈ 3.2 kpc, G = 14.03, RUWE 1.01.
-Not in VSX, SIMBAD, TNS, Gaia science alerts or the DR4 `vari_microlensing` table, and not
-among the 56 alert-based events of arXiv:2611.24561.
+Not in VSX, SIMBAD, TNS (where Gaia Science Alerts are reported) or the DR4 microlensing catalogue
+(Wyrzykowski et al. 2026, 1,360 events), and not among the alert-based events of arXiv:2611.24561.
 
 **Findings**
 
@@ -66,7 +67,7 @@ Further follow-up (2026-12-13): joint MCMC fit ([`src/joint_fit.py`](src/joint_f
 
 Still open:
 - A source-specific position step cannot be excluded by the shape of the signal alone.
-- Gaia alerts CSV, ATLAS and ADS full-text checks.
+- Checks against the Gaia Alerts archive itself (unreachable so far), ATLAS and ADS full text.
 - Expert review.
 
 ![joint fit](docs/figures/170329679884731008_joint.png)
@@ -83,18 +84,19 @@ Details and all numbers: [`docs/dr4_notes.md`](docs/dr4_notes.md).
 
 Reproduce: `src/followup_event.py` → `src/parallax_fit.py` → `src/astrometry_fit.py` → `src/comparison_astrometry.py` → `src/joint_fit.py` → `src/xallarap_test.py`.
 
-## Dedicated microlensing search (running)
+## Dedicated microlensing search
 
 [`src/lens_search.py`](src/lens_search.py) streams the G-band epoch photometry of all 33,470 DR4 bulk files and fits
 single-lens (PSPL) models to every star brighter than G = 19.5 with significant brightening. Models are fit on the GPU
-(batched grid plus gradient refinement). The Galactic plane is processed first. Validation: the event above is recovered
+(batched grid plus gradient refinement). The Galactic plane is processed first. Status 2026-12-15: 18,983 of 33,470 files
+(57%) done, paused. Validation: the lensing event above is recovered
 (Δχ² ≈ 1.7×10⁶) and is the only candidate among the ~100k stars of its file.
 
-## Further candidates from the running search
+## Candidate details
 
 > **Status: candidates, not peer-reviewed.** Listed here only if they passed our artefact checks and we found no
 > earlier report. Each row links to its notes. Feedback and pointers to earlier reports are very welcome (open an issue).
-> Last updated 2026-12-15. About 57% of the sky has been searched so far.
+> Last updated 2026-12-15. 57% of the DR4 data files have been searched so far.
 
 Every candidate the search raises is reviewed by hand. All verdicts, including rejected and already-known objects,
 are in [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv). As of 2026-12-15 there are 75 reviews: 39 artefacts or
@@ -104,7 +106,7 @@ ordinary variables, 14 doubtful, 14 known objects, and the ones below.
 
 | Gaia DR4 source_id | Position (RA, Dec) | Peak | Event | Confirmation | Notes |
 |---|---|---|---|---|---|
-| 170329679884731008 | 60.10738, +32.59095 | 2017-09-24 | ΔG 2.2 mag, tE 48 d, lens mass 0.14 M☉ | ASAS-SN V, Gaia astrometry | Candidate 1 above |
+| 170329679884731008 | 60.10738, +32.59095 | 2017-09-24 | ΔG 2.2 mag, tE 48 d, lens mass 0.14 M☉ | ASAS-SN V, Gaia astrometry | [section above](#lensing-event-170329679884731008-unflagged-2017-event-with-a-lens-mass-measurement) |
 | 4143806609213044608 | 269.77087, −17.77351 | 2018-08-21 | ΔG 1.2 mag, tE 24 d, u0 0.25 | ASAS-SN V/g | [notes](docs/followup/4143806609213044608.md); just outside the OGLE and KMTNet fields |
 | 4052231068882375296 | 274.53221, −27.62115 | 2017-05-13 | ΔG 0.9 mag, tE 5–10 d | ASAS-SN V (blended) | [Gaia light curve](docs/followup/4052231068882375296_gaia.png); no repeat in ASAS-SN 2018–2026 |
 | 4052873291135325312 | 276.61870, −25.94473 | 2019-09-13 | ΔG 0.3 mag, tE ≈ 35 d | ASAS-SN g (clean, same shape) | [Gaia + ASAS-SN light curve](docs/followup/4052873291135325312_gaia_asassn.png); bright bulge giant (G 14.2) just outside the OGLE/KMT fields; flat 2016–2026 otherwise |
@@ -128,24 +130,26 @@ observed in the same scans are unaffected ([`src/same_scan.py`](src/same_scan.py
 
 ![white dwarf dimming](docs/followup/1211746751082986880_lc.png)
 
-### Dormant black holes: a negative result
+### Dark companions: no new black holes; neutron-star candidates confirm published ones
 
 [`src/dark_companions.py`](src/dark_companions.py) and [`src/bh_vet.py`](src/bh_vet.py) compute the mass of an unseen
 companion for all 4.3 million astrometric orbits in DR4. The 25 black holes DPAC named are reproduced to within 1% (median).
 Outside DPAC's black-hole table, 629 orbits need a companion heavier than 3 M☉. All but three could hide ordinary stars,
 and those three have poorly measured orbits. **We find no black hole that DPAC missed.**
 
-**Neutron-star range (1.4–3 M☉).**
-- **The search:** 11,214 good-quality orbits need a companion above 1.4 M☉. 61 pass the luminous-companion test.
-- **Period artefact:** 14 of those 61 have periods of 86–95 d (a quarter year). That is 23% of the candidates but only 0.3% of all orbits, so it is a scanning artefact, and we keep only periods above 200 d.
-- **Result:** this leaves [16 candidates](docs/ns_candidates.csv) with periods of 1.2–4.7 years. Their primaries are K and M dwarfs (M_G 5–11), and their companions weigh 1.4–3 M☉ (16% lower bound 1.41–2.2). Two of the 16 are flagged (one poor fit, one inconsistent primary).
-- **Validation:** 20 of the 21 neutron-star candidates of [El-Badry et al. 2024](https://arxiv.org/abs/2405.00089) (from DR3 plus radial-velocity follow-up) are in the DR4 orbit table. They come out with the same periods and masses within 2% (median), so the masses are trustworthy.
-- **Comparison:** none of the 16 is among El-Badry's 21 or their rejected list. Their stars are bright and Sun-like, where our conservative test cannot exclude a hidden pair of stars. Ours are faint dwarfs, where the test can. So the two lists complement each other.
-- **Caveat:** each candidate needs radial-velocity follow-up to confirm. A close pair of massive white dwarfs is the main alternative to a neutron star.
-- **Not new.** All 16 are already in the GAMS triage catalogue of DR4 orbits ([Shahaf et al., arXiv:2612.15890](https://arxiv.org/abs/2612.15890), queried through its TAP service on 2026-12-15).
-  - The 13 that have a primary mass there are classed as dark companions (P_tr ≤ 0.02) with the same masses as ours (1.6–3.1 M☉).
-  - Five of the 16 are also in the community list [gaia-dr4-dark-remnants](https://github.com/thedavidwilson/gaia-dr4-dark-remnants).
-  - So this result independently confirms published candidates. It is not a discovery.
+**Neutron-star range (1.4–3 M☉): no new objects, but an independent confirmation.**
+- **Result:** 11,214 good-quality orbits need a companion above 1.4 M☉, and 61 of them pass the luminous-companion test.
+  14 of these 61 have periods of 86–95 d (a quarter year): 23% of the candidates against 0.3% of all orbits, so this is a
+  scanning artefact. Keeping periods above 200 d leaves [16 candidates](docs/ns_candidates.csv): K and M dwarfs
+  (M_G 5–11) with companions of 1.6–3.1 M☉ (16% lower bound 1.41–2.2 M☉) in orbits of 1.2–4.7 years. Two of the 16 are flagged.
+- **Already published:** all 16 are in the GAMS triage catalogue of DR4 orbits
+  ([Shahaf et al., arXiv:2612.15890](https://arxiv.org/abs/2612.15890), queried through its TAP service on 2026-12-15).
+  The 13 that have a primary mass there are classed as dark companions with the same masses as ours.
+  Five of the 16 are also in the community list [gaia-dr4-dark-remnants](https://github.com/thedavidwilson/gaia-dr4-dark-remnants).
+- **Validation:** 20 of the 21 neutron-star candidates of [El-Badry et al. 2024](https://arxiv.org/abs/2405.00089)
+  (from DR3 plus radial-velocity follow-up) are in the DR4 orbit table. We recover their periods, and their masses within 2% (median).
+  None of them is among our 16: their stars are bright and Sun-like, where our conservative test cannot exclude a hidden pair of stars.
+- **Caveat:** each candidate needs radial-velocity follow-up. A close pair of massive white dwarfs is the main alternative to a neutron star.
 
 ## Setup
 
