@@ -273,3 +273,7 @@ Bright stars (G < 11) can show saturation dips; ASAS-SN rejected one at G 9.6.
   - 3985781052856829440: M_G 13.2 with BP-RP 0.73 and logg 1.1 do not fit together, so the primary mass is unreliable.
   - 3214320405835578240: no DPAC m1.
 - **Open:** radial velocities and SIMBAD/VizieR checks (CDS down). Compare with DPAC DR4 papers, which may have their own NS list.
+- **Cross-match (same day):**
+  - All 16 are in the GAMS catalogue (arXiv:2612.15890; TAP https://tap.gams-triage.org/tap, table gams_dr4.catalog_default; result in data/search/bh/gams_match.csv). The 13 with m1 have p_tr ≤ 0.021, i.e. class III (dark), with q_min·m1 = 1.57–3.08 M☉, which agrees with our m2. The 3 without m1 are in the catalogue as status no_m1.
+  - 5 are also in thedavidwilson/gaia-dr4-dark-remnants: 3529448096281322368, 900892175138865280, 2820326936759269760, 3953192181044704896 (Gold) and 3985781052856829440 (Silver; WD primary, SDSS J1039+1739).
+  - Conclusion: the NS range gives no new discovery, only an independent confirmation.

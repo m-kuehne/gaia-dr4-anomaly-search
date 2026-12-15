@@ -121,6 +121,10 @@ and those three have poorly measured orbits. **We find no black hole that DPAC m
 - **Validation:** 20 of the 21 neutron-star candidates of [El-Badry et al. 2024](https://arxiv.org/abs/2405.00089) (from DR3 plus radial-velocity follow-up) are in the DR4 orbit table. They come out with the same periods and masses within 2% (median), so the masses are trustworthy.
 - **Comparison:** none of the 16 is among El-Badry's 21 or their rejected list. Their stars are bright and Sun-like, where our conservative test cannot exclude a hidden pair of stars. Ours are faint dwarfs, where the test can. So the two lists complement each other.
 - **Caveat:** each candidate needs radial-velocity follow-up to confirm. A close pair of massive white dwarfs is the main alternative to a neutron star.
+- **Not new.** All 16 are already in the GAMS triage catalogue of DR4 orbits ([Shahaf et al., arXiv:2612.15890](https://arxiv.org/abs/2612.15890), queried through its TAP service on 2026-12-15).
+  - The 13 that have a primary mass there are classed as dark companions (P_tr ≤ 0.02) with the same masses as ours (1.6–3.1 M☉).
+  - Five of the 16 are also in the community list [gaia-dr4-dark-remnants](https://github.com/thedavidwilson/gaia-dr4-dark-remnants).
+  - So this result independently confirms published candidates. It is not a discovery.
 
 ## Setup
 
