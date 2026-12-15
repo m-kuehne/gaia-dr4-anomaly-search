@@ -111,6 +111,12 @@ def known_catalogues():
         rows = _re.findall(r"^(KMT-\d{4}-BLG-\d+)\s+\S+\s+\S+\s+\S+\s+(\d\d:\d\d:\d\d\.\d+)\s+([+-]\d\d:\d\d:\d\d\.\d+)\s+(\S+)",
                            f.read_text(errors="ignore"), flags=_re.M)
         og.append(pd.DataFrame(rows, columns=["name", "ra", "dec", "tmax"]))
+    # OGLE-IV Galactic plane (GVS) events, Mroz et al. 2020 (VizieR J/ApJS/249/16/tableb1): not in the EWS lists
+    gvs = EXT / "ogle" / "gvs_mroz2020.tsv"
+    if gvs.exists():
+        g = pd.read_csv(gvs, sep="\t", skiprows=[1, 2])
+        og.append(pd.DataFrame({"name": "GVS-" + g.OGLE.str.strip(), "ra": g.RAJ2000.str.strip(),
+                                "dec": g.DEJ2000.str.strip(), "tmax": g.t0}))
     og = pd.concat(og, ignore_index=True)
     ogc = SkyCoord(og.ra.values, og.dec.values, unit=(u.hourangle, u.deg))
     return dr4, og, ogc
