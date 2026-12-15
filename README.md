@@ -10,6 +10,26 @@ short notes (RNAAS / arXiv) or a small catalogue.
 
 ![explainer](docs/figures/explainer.png)
 
+## New findings at a glance
+
+> Ranked by how interesting we think they are. All are candidates, not peer-reviewed. Each one was checked against the
+> Gaia DR4 microlensing catalogue, OGLE (EWS and Galactic-plane events), KMTNet, TNS, SIMBAD, VSX, the Gaia DR3, ATLAS,
+> ZTF and ASAS-SN variable catalogues, and the public DR4 analyses of other groups, and was not found. Last updated 2026-12-15.
+
+| # | Gaia DR4 source_id | What | Why it is interesting | Details |
+|---|---|---|---|---|
+| 1 | 443453449168206464 | Star that dims repeatedly: 0.8 mag (2017, Gaia), 2.0 mag (2020–21, ZTF), 0.15 mag (2023) | Probably a companion with a cold dusty disk crossing the star every ~3 years. Only a handful of such systems are known (e.g. ε Aur, EE Cep). Testable prediction: next dip around 2026–27. | [write-up](docs/followup/443453449168206464.md) |
+| 2 | 170329679884731008 | Unflagged 2017 microlensing event with an astrometric lens mass (0.14 M☉) | Missing from Gaia's own catalogue of 1,360 events; image shift seen in Gaia astrometry. Mass plausible, not proven. | [Candidate 1](#candidate-1-unflagged-2017-microlensing-event-with-lens-mass-measurement) |
+| 3 | 1211746751082986880 | White dwarf at 92 pc dimmed 0.5–0.7 mag for ≥ 52 days (2017) | Dimmings of weeks on a white dwarf are almost unheard of; possibly debris or dust passing in front. Single event (ZTF 2018–2025 flat). | [notes](docs/followup/1211746751082986880.md) |
+| 4 | 4052873291135325312 | Microlensing event in a bright bulge giant (G 14.2), 2019 | Confirmed by ASAS-SN; just outside the OGLE/KMTNet fields | [light curve](docs/followup/4052873291135325312_gaia_asassn.png) |
+| 5 | 4143806609213044608 | Microlensing event, 2018 (peak G 14.2) | Confirmed by ASAS-SN; outside the OGLE/KMTNet fields | [notes](docs/followup/4143806609213044608.md) |
+| 6 | 4052231068882375296 | Microlensing event, 2017 (+0.9 mag, ~10 d) | Confirmed by ASAS-SN (blended) | [light curve](docs/followup/4052231068882375296_gaia.png) |
+| 7 | 5522127482121195264 | Young star in Vela with dust-disk dimmings (2015, 2017, up to 0.66 mag) | New object of a known class ("dipper") | [verdicts](docs/followup/verdicts.csv) |
+| 8 | 4051602393069905664 | Weak microlensing candidate, 2019 (0.3 mag) | Clean shape, but no colour data and no independent confirmation | [verdicts](docs/followup/verdicts.csv) |
+
+Turned out to be known (independent confirmations only): the OGLE Galactic-plane event 4090666220147659392 and the
+16 dark companions in the neutron-star range (see below).
+
 ## Candidate 1: unflagged 2017 microlensing event with lens-mass measurement
 
 > **Status: candidate, not peer-reviewed.** Analysis by the author with AI assistance;
@@ -74,11 +94,11 @@ single-lens (PSPL) models to every star brighter than G = 19.5 with significant 
 
 > **Status: candidates, not peer-reviewed.** Listed here only if they passed our artefact checks and we found no
 > earlier report. Each row links to its notes. Feedback and pointers to earlier reports are very welcome (open an issue).
-> Last updated 2026-12-14. About a third of the sky has been searched so far.
+> Last updated 2026-12-15. About 57% of the sky has been searched so far.
 
 Every candidate the search raises is reviewed by hand. All verdicts, including rejected and already-known objects,
-are in [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv). As of 2026-12-14 there are 68 reviews: 37 artefacts or
-ordinary variables, 12 doubtful, 13 known objects, and the ones below.
+are in [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv). As of 2026-12-15 there are 75 reviews: 39 artefacts or
+ordinary variables, 14 doubtful, 14 known objects, and the ones below.
 
 ### Microlensing events not found in any catalogue we checked
 
@@ -88,10 +108,11 @@ ordinary variables, 12 doubtful, 13 known objects, and the ones below.
 | 4143806609213044608 | 269.77087, −17.77351 | 2018-08-21 | ΔG 1.2 mag, tE 24 d, u0 0.25 | ASAS-SN V/g | [notes](docs/followup/4143806609213044608.md); just outside the OGLE and KMTNet fields |
 | 4052231068882375296 | 274.53221, −27.62115 | 2017-05-13 | ΔG 0.9 mag, tE 5–10 d | ASAS-SN V (blended) | [Gaia light curve](docs/followup/4052231068882375296_gaia.png); no repeat in ASAS-SN 2018–2026 |
 | 4052873291135325312 | 276.61870, −25.94473 | 2019-09-13 | ΔG 0.3 mag, tE ≈ 35 d | ASAS-SN g (clean, same shape) | [Gaia + ASAS-SN light curve](docs/followup/4052873291135325312_gaia_asassn.png); bright bulge giant (G 14.2) just outside the OGLE/KMT fields; flat 2016–2026 otherwise |
+| 4051602393069905664 | 277.61095, −27.84399 | 2019-03 | ΔG 0.3 mag, tE ≈ 100 d (weak) | none (too faint for ASAS-SN) | smooth symmetric bump on 3 Gaia visits; no BP/RP epochs, so no colour test |
 
 Checked for each event: the Gaia DR4 microlensing catalogue (Wyrzykowski et al. 2026), OGLE-IV EWS 2014–2019,
-KMTNet 2016–2025, TNS (where Gaia Science Alerts are reported), and VSX. SIMBAD and VSX checks for the last two are
-still pending, because VizieR was down.
+OGLE-IV Galactic-plane events (Mróz et al. 2020), KMTNet 2016–2025, TNS (where Gaia Science Alerts are reported), SIMBAD,
+VSX, and the Gaia DR3, ATLAS, ZTF and ASAS-SN variable catalogues. The Gaia Alerts archive itself was unreachable.
 
 ### Long dimmings
 
@@ -101,8 +122,9 @@ observed in the same scans are unaffected ([`src/same_scan.py`](src/same_scan.py
 
 | Gaia DR4 source_id | Object | Dimming | Notes |
 |---|---|---|---|
-| 1211746751082986880 | WDJ151325.92+184027.05: cool DA white dwarf at 92 pc | 0.45–0.67 mag, ≥ 52 d, early 2017 | [notes](docs/followup/1211746751082986880.md). As far as we can tell, a dimming of weeks on a white dwarf has not been reported. Candidate occultation by debris or a dusty structure. ZTF check pending. |
+| 1211746751082986880 | WDJ151325.92+184027.05: cool DA white dwarf at 92 pc | 0.45–0.67 mag, ≥ 52 d, early 2017 | [notes](docs/followup/1211746751082986880.md). As far as we can tell, a dimming of weeks on a white dwarf has not been reported. Candidate occultation by debris or a dusty structure. ZTF 2018–2025 flat (no repeat); no infrared excess. |
 | 443453449168206464 | distant reddened star (Teff ≈ 5200 K, A_G ≈ 1.8), l 144.7°, b −3.0° | 0.8 mag 2017 (Gaia), **2.0 mag 2020 (ZTF)**, 0.15 mag 2023 | [write-up](docs/followup/443453449168206464.md), [Gaia + ZTF light curve](docs/followup/443453449168206464_gaia_ztf.png). Repeating deep dimmer, dips about 3 years apart; ZTF neighbours flat; no infrared excess; not in VSX/TNS. Likely a dusty companion or disk passing in front of the star. |
+| 5522127482121195264 | young star in Vela (G 17.9, 2.5 kpc, strong infrared excess; YSO probability 0.985) | 0.15 mag 2015 (~100 d), up to 0.66 mag 2017 (~310 d), irregular | Dust-disk "dipper": a known class, but not catalogued as variable. |
 
 ![white dwarf dimming](docs/followup/1211746751082986880_lc.png)
 
