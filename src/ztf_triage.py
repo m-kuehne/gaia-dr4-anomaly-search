@@ -48,6 +48,37 @@ def collect() -> pd.DataFrame:
     if not rows:
         return pd.DataFrame()
     c = pd.concat(rows, ignore_index=True).sort_values("dchi2", ascending=False)
+    allc = c.copy()
+    # nights inside the event window, from the saved candidate light curves
+    lcs = {}
+    for f in glob.glob(str(OUT / "lc" / "*.parquet")):
+        lcs[Path(f).stem] = pd.read_parquet(f)
+    nn, npre, npost = [], [], []
+    for r in c.itertuples():
+        x = lcs.get(Path(r.file).stem)
+        if x is None:
+            nn.append(-1); npre.append(-1); npost.append(-1)
+            continue
+        y = x[x.objectid == r.objectid]
+        tt, ff, ee = y.t.to_numpy(), y.f.to_numpy(), y.e.to_numpy()
+        w = min(max(r.tE, 30.0), 400.0)
+        out = np.abs(tt - r.t0) > w
+        base = np.median(ff[out]) if out.any() else np.median(ff)
+        sbase = 1.4826 * np.median(np.abs(ff - base))  # robust scatter (errors are underestimated)
+        up = (np.abs(tt - r.t0) < max(r.tE, 1.0)) & (ff - base > np.maximum(3 * ee, 3 * sbase))  # clearly brightened epochs
+        nn.append(len(np.unique(np.floor(tt[up]))))
+        npre.append(int((tt < r.t0 - w).sum())); npost.append(int((tt > r.t0 + w).sum()))
+    c["n_nights_event"], c["n_base_pre"], c["n_base_post"] = nn, npre, npost
+    c = c[((c.n_nights_event >= 5) & (c.n_base_pre >= 20) & (c.n_base_post >= 20)) | (c.n_nights_event < 0)]
+    # epoch clusters: >= 5 candidates peaking within 10 d of each other = bad night(s)
+    c["field"] = c.file.str.extract(r"field(\d+)")[0].astype(int)
+    # bad nights hit neighbouring fields too, so count over all candidates (from the full candidate list,
+    # before the cuts above, since cluster members often fail them only partly)
+    t0 = c.t0.to_numpy()
+    t0_all = allc.t0.to_numpy()
+    n = np.array([(np.abs(t0_all - x) < 10).sum() for x in t0])
+    c["epoch_cluster"] = n >= 5
+    c = c[~c.epoch_cluster]
     keep, grp = [], np.full(len(c), -1)
     ra, de = c.ra.to_numpy(), c.dec.to_numpy()
     for i in range(len(c)):

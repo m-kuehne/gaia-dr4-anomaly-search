@@ -79,6 +79,7 @@ def file_order() -> list[str]:
 
 TMP = OUT / "tmp"
 MIN_BASE = 20  # baseline epochs required on each side of the event
+MIN_NIGHTS = 5  # nights with clearly brightened flux inside |t - t0| < tE
 DL_THREADS = 12
 
 
@@ -235,16 +236,24 @@ def process(tb: pa.Table, path: str) -> dict:
     if df.candidate.any():  # baseline on both sides: >= 20 epochs before t0 - w and after t0 + w
         us2, st2, ct2 = np.unique(sid, return_index=True, return_counts=True)
         pos = dict(zip(us2, zip(st2, ct2)))
-        n_pre, n_post = [], []
+        n_pre, n_post, n_nights = [], [], []
         for r in df.itertuples():
             if not r.candidate:
-                n_pre.append(-1); n_post.append(-1); continue
+                n_pre.append(-1); n_post.append(-1); n_nights.append(-1); continue
             a0, c0 = pos[r.objectid]
             tt = t[a0:a0 + c0]
             w = min(max(r.tE, 30.0), 400.0)
             n_pre.append(int((tt < r.t0 - w).sum())); n_post.append(int((tt > r.t0 + w).sum()))
+            ff, ee = f[a0:a0 + c0], fe[a0:a0 + c0]
+            base = np.median(ff[np.abs(tt - r.t0) > w]) if (np.abs(tt - r.t0) > w).any() else np.median(ff)
+            sbase = 1.4826 * np.median(np.abs(ff - base))  # robust scatter (errors are underestimated)
+            up = (np.abs(tt - r.t0) < max(r.tE, 1.0)) & (ff - base > np.maximum(3 * ee, 3 * sbase))  # clearly brightened epochs
+            n_nights.append(len(np.unique(np.floor(tt[up]))))
         df["n_base_pre"], df["n_base_post"] = n_pre, n_post
-        df["candidate"] = df.candidate & (df.n_base_pre >= MIN_BASE) & (df.n_base_post >= MIN_BASE)
+        df["n_nights_event"] = n_nights
+        # single-night bursts (flares, bad nights, one-epoch spikes) are not lensing
+        df["candidate"] = (df.candidate & (df.n_base_pre >= MIN_BASE) & (df.n_base_post >= MIN_BASE)
+                           & (df.n_nights_event >= MIN_NIGHTS))
     stats["n_fit"], stats["n_cand"] = len(df), int(df.candidate.sum())
     name = Path(path).stem
     df.to_parquet(OUT / "fits" / f"{name}.parquet")
