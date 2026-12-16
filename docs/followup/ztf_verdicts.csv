@@ -1,0 +1,5 @@
+objectid,gaia_dr3_source_id,verdict,reason
+687205200024427,,known,"ZTF19aavnrqt (Medford+2023), recovered by the search: t0 MJD 58722, tE 63 d"
+1701209100010465,190431707377853312,known-type,"0.2 mag brightening 2019-2021, SIMBAD Y*O (Pandey+2020, Auriga): young star variability"
+1701205300026982,,rejected,"brightens twice (2019 and 2025): repeater, not lensing"
+832207300042772,2015451371164741888,rejected,"whole first ZTF season (2018) ~0.1 mag bright = early-season calibration offset; Gaia G flat at MJD 58423 and 58436, at the fitted peak 58443"
