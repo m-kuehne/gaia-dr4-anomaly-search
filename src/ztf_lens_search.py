@@ -69,12 +69,16 @@ def file_order() -> list[str]:
     df = pd.DataFrame(dict(path=paths))
     df["field"] = df.path.str.extract(r"ztf_(\d{6})_")[0].astype(int)
     df["ab"] = df.field.map(absb).fillna(90)
-    order = df.sort_values(["ab", "path"]).path.tolist()
+    # primary grid (field < 1000) first: dense cadence. Secondary-grid fields are sparsely sampled and
+    # mostly re-observe primary-grid stars; in a 100-file trial they gave only early-season artefacts.
+    df["secondary"] = df.field >= 1000
+    order = df.sort_values(["secondary", "ab", "path"]).path.tolist()
     cache.write_text("\n".join(order))
     return order
 
 
 TMP = OUT / "tmp"
+MIN_BASE = 20  # baseline epochs required on each side of the event
 DL_THREADS = 12
 
 
@@ -168,7 +172,7 @@ def ensemble_correct(sid, t, m, e):
 def is_candidate(df: pd.DataFrame) -> pd.Series:
     # dense sampling: require many magnified epochs on both sides of t0 and a flat baseline
     return ((df.dchi2 > 500) & (df.chi2 / df.chi2_flat < 0.3) & (df.chi2nu_out < 3) & (df.n_rise >= 3)
-            & (df.n_fall >= 3) & (df.n_event >= 10) & (df.fs > 0.05) & (df.fs < 3.0) & (df.tE > 3) & (df.tE < 1500)
+            & (df.n_fall >= 3) & (df.n_event >= 10) & (df.fs > 0.05) & (df.fs < 3.0) & (df.u0 < 1.0) & (df.tE > 3) & (df.tE < 1500)
             & (df.dmag_peak > 0.1))
 
 
@@ -228,6 +232,19 @@ def process(tb: pa.Table, path: str) -> dict:
     df = df.merge(meta, on="objectid", how="left")
     df["file"] = path
     df["candidate"] = is_candidate(df)
+    if df.candidate.any():  # baseline on both sides: >= 20 epochs before t0 - w and after t0 + w
+        us2, st2, ct2 = np.unique(sid, return_index=True, return_counts=True)
+        pos = dict(zip(us2, zip(st2, ct2)))
+        n_pre, n_post = [], []
+        for r in df.itertuples():
+            if not r.candidate:
+                n_pre.append(-1); n_post.append(-1); continue
+            a0, c0 = pos[r.objectid]
+            tt = t[a0:a0 + c0]
+            w = min(max(r.tE, 30.0), 400.0)
+            n_pre.append(int((tt < r.t0 - w).sum())); n_post.append(int((tt > r.t0 + w).sum()))
+        df["n_base_pre"], df["n_base_post"] = n_pre, n_post
+        df["candidate"] = df.candidate & (df.n_base_pre >= MIN_BASE) & (df.n_base_post >= MIN_BASE)
     stats["n_fit"], stats["n_cand"] = len(df), int(df.candidate.sum())
     name = Path(path).stem
     df.to_parquet(OUT / "fits" / f"{name}.parquet")
