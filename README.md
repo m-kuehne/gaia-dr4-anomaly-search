@@ -12,7 +12,7 @@ short notes (RNAAS / arXiv) or a small catalogue.
 
 > All are candidates, not peer-reviewed. Each was checked against the Gaia DR4 microlensing catalogue and variability
 > classifier, OGLE (EWS and Galactic-plane events), KMTNet, TNS, SIMBAD, VSX, the Gaia DR3, ATLAS, ZTF and ASAS-SN
-> variable catalogues, and about 300 public GitHub repositories of other DR4 analyses. Last updated 2026-12-15.
+> variable catalogues, and about 300 public GitHub repositories of other DR4 analyses. Last updated 2026-12-16.
 
 | # | Gaia DR4 source_id | What | Why it is interesting | Details |
 |---|---|---|---|---|
@@ -31,12 +31,13 @@ independent confirmation in ASAS-SN.
 | Gaia DR4 source_id | What | Earlier report | What we add |
 |---|---|---|---|
 | 443453449168206464 | Deep dimmer: 0.8 mag (2017, Gaia), 2.0 mag (2020–21, ZTF), 0.15 mag (2023) | [Frostbyrne/gaia-dr4-fading-stars](https://github.com/Frostbyrne/gaia-dr4-fading-stars) (2026-12-07), grade A "single deep occultation" | The dips may repeat every ~3 years (next one 2026–27?); [write-up](docs/followup/443453449168206464.md) |
+| 5719121487212684288 | Distant red giant, single 0.55 mag dimming lasting 2–7 months (2017) | [Frostbyrne/gaia-dr4-fading-stars](https://github.com/Frostbyrne/gaia-dr4-fading-stars) (2026-12-07), grade A "single occultation" | BP/RP depths, per-transit check; [notes](docs/followup/5719121487212684288.md) |
 | 5522127482121195264 | Young star in Vela with dust-disk dimmings (2015, 2017) | Gaia DR4 classifier: young stellar object (p = 0.85) | Nothing beyond the classification |
 | 1211746751082986880, 5266565932888683904 | Two fading white dwarfs (2017) | [CraigVG/wd-fading-gaia-dr4](https://github.com/CraigVG/wd-fading-gaia-dr4) (2026-12-05) | Nothing new; [notes](docs/followup/1211746751082986880.md) |
 | 4090666220147659392 | Microlensing event, 2015 | OGLE Galactic-plane survey (Mróz et al. 2020) | Nothing new |
 | 16 objects | Dark companions in the neutron-star mass range | GAMS (Shahaf et al. 2026) | Independent mass estimates ([below](#dark-companions-no-new-black-holes-neutron-star-candidates-confirm-published-ones)) |
 
-The full list of the 79 reviewed candidates, including the rejected ones, is in
+The full list of the 82 reviewed candidates, including the rejected ones, is in
 [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv).
 
 ## Lensing event 170329679884731008: unflagged 2017 event with a lens-mass measurement
@@ -98,19 +99,23 @@ Reproduce: `src/followup_event.py` → `src/parallax_fit.py` → `src/astrometry
 
 [`src/lens_search.py`](src/lens_search.py) streams the G-band epoch photometry of all 33,470 DR4 bulk files and fits
 single-lens (PSPL) models to every star brighter than G = 19.5 with significant brightening. Models are fit on the GPU
-(batched grid plus gradient refinement). The Galactic plane is processed first. Status 2026-12-15: 24,250 of 33,470 files
-(72%) done, running. Validation: the lensing event above is recovered
+(batched grid plus gradient refinement). The Galactic plane is processed first. Finished 2026-12-16: all 33,470 files, 57.9 million sources, 62 lens candidates
+passed the fit cuts. Validation: the lensing event above is recovered
 (Δχ² ≈ 1.7×10⁶) and is the only candidate among the ~100k stars of its file.
+
+The same fit runs over ZTF DR24 r-band light curves ([`src/ztf_lens_search.py`](src/ztf_lens_search.py),
+[plan](docs/ztf_search_plan.md)), main survey fields first. It recovers the known event ZTF19aavnrqt; after the
+first ~300 files (about 7 million objects) it has found no new lensing candidate. Running.
 
 ## Candidate details
 
 > **Status: candidates, not peer-reviewed.** Listed here if they passed our artefact checks. Objects that others
 > reported first are marked as such. Each row links to its notes. Feedback and pointers to earlier reports are very welcome (open an issue).
-> Last updated 2026-12-15. 72% of the DR4 data files have been searched so far.
+> Last updated 2026-12-16. The search of all DR4 data files is complete.
 
 Every candidate the search raises is reviewed by hand. All verdicts, including rejected and already-known objects,
-are in [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv). As of 2026-12-15 there are 79 reviews: 41 artefacts or
-ordinary variables, 14 doubtful, 19 known objects (5 of them found by our search independently), and 5 new candidates.
+are in [`docs/followup/verdicts.csv`](docs/followup/verdicts.csv). As of 2026-12-16 there are 82 reviews: 41 artefacts or
+ordinary variables, 15 doubtful, 21 known objects (6 of them found by our search independently), and 5 new candidates.
 
 ### Microlensing events not found in any catalogue we checked
 
