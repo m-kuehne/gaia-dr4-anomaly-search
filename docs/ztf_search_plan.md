@@ -32,3 +32,20 @@
 
 ## Cost
 - About 8.3 TB for all bands; the r band alone is roughly 4 TB. The GPU, not the network, is expected to limit speed.
+
+## Validation (2026-12-16)
+
+The search was run on `0/field000687/ztf_000687_zr_c05_q2_dr24.parquet`, the file that holds ZTF19aavnrqt.
+It has 103,700 objects; 40,000 of them have at least 50 good epochs and r < 20.
+
+The fit recovers the event (objectid 687205200024427):
+- t0 = MJD 58722, tE = 63 d, u0 = 0.88, fs = 1.64;
+- chi2 = 354 against 32,047 for a flat line;
+- 291 epochs fall inside the event.
+
+The first blend cut (fs < 1.3) rejected it. ZTF PSF photometry often needs a negative blend, so the cut is now fs < 3.
+With that cut this is the only candidate in the file, so there were no false alarms among the 40,000 stars of this Galactic-plane field.
+
+Downloads changed as well. IRSA drops long single connections and serves about 0.3 MB/s per connection,
+so each file is now fetched in parallel 16 MB range requests (12 threads), each retried on its own.
+The 741 MB test file took about 2 minutes this way.

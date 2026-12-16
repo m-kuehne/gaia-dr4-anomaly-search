@@ -37,6 +37,7 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
+import requests
 import torch
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -73,11 +74,56 @@ def file_order() -> list[str]:
     return order
 
 
+TMP = OUT / "tmp"
+DL_THREADS = 12
+
+
+def _download(path: str) -> Path:
+    """Download the whole file to local disk in parallel 16 MB range chunks, each retried on its own.
+
+    IRSA drops long single connections (IncompleteRead after 100-400 MB) and serves one
+    connection at ~0.3 MB/s, so a 741 MB file needs many short, parallel requests."""
+    TMP.mkdir(parents=True, exist_ok=True)
+    dst = TMP / Path(path).name
+    part = dst.with_suffix(".part")
+    h = requests.head(URL + path, timeout=60, verify=certifi.where())
+    h.raise_for_status()
+    size = int(h.headers["Content-Length"])
+    step = 16 * 2**20
+    with open(part, "wb") as fh:
+        fh.truncate(size)
+    lock = threading.Lock()
+
+    def get(lo: int) -> None:
+        hi = min(lo + step, size) - 1
+        for k in range(8):
+            try:
+                r = requests.get(URL + path, headers={"Range": f"bytes={lo}-{hi}"}, timeout=(30, 90),
+                                 verify=certifi.where())
+                if r.status_code == 206 and len(r.content) == hi - lo + 1:
+                    with lock, open(part, "r+b") as fh:
+                        fh.seek(lo)
+                        fh.write(r.content)
+                    return
+            except requests.RequestException:
+                pass
+            time.sleep(5 * (k + 1))
+        raise OSError(f"range {lo}-{hi} of {path} failed")
+
+    with ThreadPoolExecutor(DL_THREADS) as ex:
+        list(ex.map(get, range(0, size, step)))
+    part.replace(dst)
+    return dst
+
+
 def read_file(path: str) -> pa.Table:
     for attempt in range(5):
         try:
-            with _fs.open(URL + path, "rb", block_size=2**20, cache_type="none") as f:
-                return pq.ParquetFile(f, pre_buffer=True).read(columns=COLS)
+            local = _download(path)
+            try:
+                return pq.read_table(local, columns=COLS)
+            finally:
+                local.unlink(missing_ok=True)
         except Exception as ex:  # noqa: BLE001
             if attempt == 4:
                 raise
@@ -122,7 +168,7 @@ def ensemble_correct(sid, t, m, e):
 def is_candidate(df: pd.DataFrame) -> pd.Series:
     # dense sampling: require many magnified epochs on both sides of t0 and a flat baseline
     return ((df.dchi2 > 500) & (df.chi2 / df.chi2_flat < 0.3) & (df.chi2nu_out < 3) & (df.n_rise >= 3)
-            & (df.n_fall >= 3) & (df.n_event >= 10) & (df.fs > 0.05) & (df.fs < 1.3) & (df.tE > 3) & (df.tE < 1500)
+            & (df.n_fall >= 3) & (df.n_event >= 10) & (df.fs > 0.05) & (df.fs < 3.0) & (df.tE > 3) & (df.tE < 1500)
             & (df.dmag_peak > 0.1))
 
 
